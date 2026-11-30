@@ -82,7 +82,6 @@ export default defineConfig({
     toHaveScreenshot: {
       maxDiffPixels: 100,
       animations: 'disabled',
-      caret: 'hide',
       scale: 'device',
     },
   },

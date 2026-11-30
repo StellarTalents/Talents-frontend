@@ -431,7 +431,7 @@ test.describe('Freighter wallet connect / disconnect flow', () => {
      * extension is present.  We surface this by checking the displayed
      * wallet address in the TopBar avatar area after auth is seeded.
      */
-    test('wallet address is reflected in the authenticated header', async ({ page }) => {
+    test('authenticated header exposes the account entry point', async ({ page }) => {
       await seedAuthState(page);
       await installFreighterStub(page);
       await mockCourseApi(page, COURSE_ID);
@@ -439,11 +439,16 @@ test.describe('Freighter wallet connect / disconnect flow', () => {
       await page.goto(COURSE_PAGE);
       await page.waitForLoadState('networkidle');
 
-      // The authenticated TopBar/Header renders the wallet address or user name.
-      // After seeding auth with STUB_ADDRESS, at least one of them must appear.
-      const shortAddr = `${STUB_ADDRESS.slice(0, 5)}...${STUB_ADDRESS.slice(-4)}`;
-      const headerAddressOrName = page.getByText(shortAddr, { exact: true });
-      await expect(headerAddressOrName.first()).toBeVisible();
+      if ((page.viewportSize()?.width ?? 0) < 1024) {
+        // Mobile TopBar uses an account icon to save space; the wallet address
+        // is shown in the dashboard sidebar after following this entry point.
+        const accountLink = page.getByRole('link', { name: 'Account' });
+        await expect(accountLink).toBeVisible();
+        await expect(accountLink).toHaveAttribute('href', '/dashboard/courses');
+      } else {
+        const shortAddr = `${STUB_ADDRESS.slice(0, 5)}...${STUB_ADDRESS.slice(-4)}`;
+        await expect(page.getByText(shortAddr, { exact: true }).first()).toBeVisible();
+      }
     });
   });
 
@@ -499,7 +504,11 @@ test.describe('Freighter wallet connect / disconnect flow', () => {
       // Confirm we are in the authenticated state.
       await expect(page.getByRole('button', { name: /enroll for/i })).toBeVisible();
 
-      await page.getByRole('button', { name: /sign out/i }).click();
+      const signOutButton = page.getByRole('button', { name: /sign out/i });
+      if (!(await signOutButton.isVisible())) {
+        await page.getByRole('button', { name: 'Open menu' }).click();
+      }
+      await signOutButton.click();
       await expect(page.getByRole('link', { name: /sign in to enroll/i })).toBeVisible();
       await expect(page.getByText(STUB_ADDRESS)).not.toBeVisible();
     });

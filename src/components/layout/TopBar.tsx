@@ -17,7 +17,7 @@ const CATEGORIES = [
 ];
 
 export function TopBar() {
-  const { isConnected, user, address } = useAuthStore();
+  const { isConnected, user, address, logout } = useAuthStore();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [categoriesOpen, setCategoriesOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -218,6 +218,16 @@ export function TopBar() {
                 <Link href="/dashboard/courses" className="rounded-lg bg-[#7F77DD] px-4 py-2 text-sm font-semibold text-white">
                   My Account
                 </Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    logout();
+                    setMobileOpen(false);
+                  }}
+                  className="rounded-lg border border-[#3C3489] px-4 py-2 text-left text-sm font-medium text-white hover:bg-[#3C3489]"
+                >
+                  Sign out
+                </button>
               </>
             )}
           </div>

@@ -6,6 +6,7 @@ const mockAuthState = {
   isConnected: false,
   user: null as { name?: string } | null,
   address: null as string | null,
+  logout: vi.fn(),
 };
 
 vi.mock('@/lib/hooks/use-auth-store', () => ({
@@ -123,6 +124,17 @@ describe('TopBar', () => {
     expect(screen.getByPlaceholderText('Search courses')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Close menu' }));
+    expect(screen.queryByPlaceholderText('Search courses')).not.toBeInTheDocument();
+  });
+
+  it('lets a connected mobile user sign out from the menu', () => {
+    setAuth({ isConnected: true, user: { name: 'Ada' }, address: 'GABC1234' });
+    render(<TopBar />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open menu' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
+
+    expect(mockAuthState.logout).toHaveBeenCalledOnce();
     expect(screen.queryByPlaceholderText('Search courses')).not.toBeInTheDocument();
   });
 });

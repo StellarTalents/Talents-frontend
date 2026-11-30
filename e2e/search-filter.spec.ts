@@ -616,6 +616,8 @@ test.describe('Search page', () => {
       await expect(page.getByText('4 courses found')).toBeVisible({ timeout: 3000 });
 
       // Restrict to Intermediate: Tailoring and Photography are the two matches.
+      // Dismiss the mobile autocomplete overlay so it cannot cover the filter control.
+      await input.press('Escape');
       await checkFilter(page, 'Intermediate');
 
       await expect(page.getByText('2 courses found')).toBeVisible({ timeout: 3000 });
@@ -655,6 +657,8 @@ test.describe('Search page', () => {
       await expect(page.getByText('1 course found')).toBeVisible({ timeout: 3000 });
 
       // Restrict to Baking category — intersection is empty.
+      // Dismiss the mobile autocomplete overlay so it cannot cover the filter control.
+      await input.press('Escape');
       await checkFilter(page, 'Baking');
 
       await expect(
