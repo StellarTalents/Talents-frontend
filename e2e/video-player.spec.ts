@@ -253,6 +253,8 @@ test.describe("Video player", () => {
       window.localStorage.setItem("stellartalents_token", "video-player-e2e-token");
       window.localStorage.setItem("stellartalents_address", "GTESTSTUDENT");
       window.localStorage.setItem("cookie-consent", "accepted");
+      // Keep the countdown overlay from intercepting custom player controls.
+      window.localStorage.setItem("stellartalents:autoplay", "false");
     });
     await installDeterministicMedia(page);
     await mockLearningApis(page);
