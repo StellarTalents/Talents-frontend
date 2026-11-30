@@ -196,7 +196,7 @@ export default function ComponentsDemoPage() {
                     <div>
                       <h3 className="font-semibold text-ink-900">{course.title}</h3>
                       <p className="text-sm text-ink-500">
-                        {course.instructor?.name || 'SorobanLard Instructor'} • ${course.price}
+                        {course.instructor?.name || 'StellarTalents Instructor'} • ${course.price}
                       </p>
                     </div>
                     <Button

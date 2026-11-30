@@ -167,7 +167,7 @@ export function CourseCardGrid({
       >
         {loading
           ? visibleItems.map((i) => (
-              <div key={i} role="listitem" data-course-card>
+              <div key={typeof i === 'number' ? i : i.id} role="listitem" data-course-card>
                 <CourseCardSkeleton />
               </div>
             ))

@@ -73,7 +73,7 @@ export function TopBar() {
         </button>
 
         <Link href="/" className="shrink-0 font-display text-xl font-semibold tracking-tight text-white">
-          SorobanLard
+          StellarTalents
         </Link>
 
         <div className="relative hidden lg:block">

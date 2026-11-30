@@ -3,7 +3,7 @@ import { buildMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = buildMetadata({
   title: 'Notifications',
-  description: 'Your SorobanLard notifications.',
+  description: 'Your StellarTalents notifications.',
   path: '/notifications',
   noIndex: true,
 });

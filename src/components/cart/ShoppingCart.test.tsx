@@ -658,7 +658,7 @@ describe('ShoppingCart Integration Tests', () => {
       rerender(<ShoppingCart />);
       
       // Should show fallback name
-      expect(screen.getByText('by SorobanLard Instructor')).toBeInTheDocument();
+      expect(screen.getByText('by StellarTalents Instructor')).toBeInTheDocument();
     });
 
     it('handles API errors gracefully', async () => {

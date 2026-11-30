@@ -14,6 +14,8 @@ import CourseCompletionModal from '@/components/learn/CourseCompletionModal';
 import { AutoplayCountdown } from '@/components/learn/AutoplayCountdown';
 import type { Course, Enrollment, Lesson } from '@/types';
 
+type SidebarTab = 'lessons' | 'resources';
+
 // ── Dynamic import: heavy client-only video player ─────────────────────────
 const VideoPlayer = dynamic(
   () => import('@/components/learn/VideoPlayer').then((m) => m.VideoPlayer),
@@ -138,7 +140,7 @@ export default function LearnPage() {
       previousCompletedCountRef.current === null ||
       previousCompletedCountRef.current < totalLessons;
     const newlyCompleted =
-      hasInitializedCompletionStateRef.current && previouslyIncomplete && isComplete;
+      hasInitializedCompletionState.current && previouslyIncomplete && isComplete;
 
     previousCompletedCountRef.current = completedCount;
     hasInitializedCompletionState.current = true;
@@ -209,6 +211,7 @@ export default function LearnPage() {
           open={showCompletionModal}
           onClose={() => setShowCompletionModal(false)}
           courseTitle={course.title}
+          courseId={course.id}
         />
       )}
 
@@ -228,8 +231,12 @@ export default function LearnPage() {
         {activeLesson ? (
           <div className="flex-1 p-4">
             <VideoPlayer
-              lesson={activeLesson}
+              src={activeLesson.videoUrl ?? ''}
+              videoQualities={activeLesson.videoQualities}
+              enrollmentId={enrollment?.id}
+              lessonId={activeLesson.id}
               onEnded={handleVideoEnded}
+              onComplete={() => { void handleMarkComplete(); }}
               autoplay={autoplay}
               onAutoplayChange={handleAutoplayChange}
             />
@@ -261,21 +268,13 @@ export default function LearnPage() {
               <p className="mt-2 text-sm text-ink-500">{activeLesson.description}</p>
             )}
 
-            {activeLesson.resources && activeLesson.resources.length > 0 && (
+            {activeLesson.resourceUrl && (
               <div className="mt-4 space-y-2">
                 <h2 className="text-sm font-semibold text-ink-900">Resources</h2>
-                {activeLesson.resources.map((r) => (
-                  <a
-                    key={r.id}
-                    href={r.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-2 text-sm text-saffron-600 hover:underline"
-                  >
-                    <Download className="h-4 w-4" />
-                    {r.title}
-                  </a>
-                ))}
+                <a href={activeLesson.resourceUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-sm text-saffron-600 hover:underline">
+                  <Download className="h-4 w-4" />
+                  {activeLesson.title} resource
+                </a>
               </div>
             )}
           </div>
@@ -287,7 +286,7 @@ export default function LearnPage() {
 
         {showCountdown && nextLesson && (
           <AutoplayCountdown
-            nextLessonTitle={nextLesson.title}
+            nextTitle={nextLesson.title}
             onComplete={goToNext}
             onCancel={cancelCountdown}
           />
@@ -368,7 +367,7 @@ export default function LearnPage() {
                           )}
                           <span className="flex-1 truncate">{lesson.title}</span>
                           <span className="text-xs text-ink-400">
-                            {formatDuration(lesson.duration ?? 0)}
+                            {formatDuration(lesson.videoDuration ?? 0)}
                           </span>
                         </button>
                       </li>
@@ -380,19 +379,11 @@ export default function LearnPage() {
 
           {sidebarTab === 'resources' && (
             <div className="p-2 text-sm text-ink-500">
-              {activeLesson?.resources && activeLesson.resources.length > 0 ? (
-                activeLesson.resources.map((r) => (
-                  <a
-                    key={r.id}
-                    href={r.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-2 py-1 text-saffron-600 hover:underline"
-                  >
-                    <Download className="h-4 w-4" />
-                    {r.title}
-                  </a>
-                ))
+              {activeLesson?.resourceUrl ? (
+                <a href={activeLesson.resourceUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 py-1 text-saffron-600 hover:underline">
+                  <Download className="h-4 w-4" />
+                  {activeLesson.title} resource
+                </a>
               ) : (
                 <p>No resources for this lesson.</p>
               )}

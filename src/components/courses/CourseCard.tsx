@@ -202,7 +202,7 @@ function CourseCardComponent({
             {course.title}
           </h3>
           <p className="text-xs text-ink-500 mb-3 truncate">
-            {course.instructor?.name ?? 'SorobanLard Instructor'}
+            {course.instructor?.name ?? 'StellarTalents Instructor'}
           </p>
 
           {/* Star rating + review count */}
@@ -234,10 +234,10 @@ function CourseCardComponent({
               <Clock aria-hidden="true" className="w-3.5 h-3.5" />
               {mins}
             </span>
-            {course.studentCount != null && (
+            {course.totalEnrollments != null && (
               <span className="flex items-center gap-1">
                 <Users aria-hidden="true" className="w-3.5 h-3.5" />
-                {course.studentCount.toLocaleString()}
+                {course.totalEnrollments.toLocaleString()}
               </span>
             )}
           </div>

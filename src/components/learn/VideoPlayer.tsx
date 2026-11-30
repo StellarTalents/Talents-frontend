@@ -7,6 +7,7 @@ import React, {
 import dynamic from 'next/dynamic';
 import { Loader2 } from 'lucide-react';
 import type { VideoQualityLevel, VideoQualities } from '@/types';
+import { VideoControls } from './VideoControls';
 
 // ── Types ──────────────────────────────────────────────────────────
 interface VideoPlayerProps {
@@ -381,19 +382,19 @@ const VideoPlayerInner = forwardRef<
         speed={speed}
         quality={quality}
         videoQualities={videoQualities}
+        hasCaptions={Boolean(captionsUrl)}
         subtitlesOn={subtitlesOn}
         isFullscreen={isFullscreen}
         autoplay={autoplay}
-        visible={showControls}
         onPlayPause={togglePlayPause}
         onSeek={handleSeek}
-        onVolumeChange={handleVolume}
-        onMuteToggle={handleMute}
-        onSpeedChange={handleSpeedChange}
+        onVolume={handleVolume}
+        onMute={handleMute}
+        onSpeed={handleSpeedChange}
         onQualityChange={handleQualityChange}
-        onSubtitlesToggle={() => setSubtitlesOn((v) => !v)}
-        onFullscreenToggle={toggleFullscreen}
-        onAutoplayChange={onAutoplayChange}
+        onSubtitles={() => setSubtitlesOn((v) => !v)}
+        onFullscreen={toggleFullscreen}
+        onAutoplayChange={onAutoplayChange ?? (() => {})}
       />
     </div>
   );

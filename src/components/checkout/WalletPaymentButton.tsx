@@ -50,7 +50,7 @@ export function WalletPaymentButton({
   amount,
   currency = 'usd',
   country = 'US',
-  label = 'SorobanLard courses',
+  label = 'StellarTalents courses',
   disabled = false,
   confirmPayment,
   onSuccess,

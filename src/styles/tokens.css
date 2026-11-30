@@ -1,5 +1,5 @@
 /**
- * SorobanLard Design Tokens
+ * StellarTalents Design Tokens
  * Baseline: light mode
  * Extension hook: [data-theme='dark']
  */
@@ -370,7 +370,7 @@
   text-transform: var(--type-overline-transform);
 }
 
-/* SorobanLard semantic UI text roles */
+/* StellarTalents semantic UI text roles */
 .type-course-title {
   font-family: var(--type-h4-family);
   font-size: var(--type-h4-size);

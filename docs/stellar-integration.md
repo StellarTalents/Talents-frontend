@@ -1,6 +1,6 @@
 # Stellar integration
 
-This guide explains how the frontend talks to the SorobanLard Soroban contract, which environment variables control that, and how to run it against a contract you deployed yourself.
+This guide explains how the frontend talks to the StellarTalents Soroban contract, which environment variables control that, and how to run it against a contract you deployed yourself.
 
 The integration lives in two files:
 
@@ -33,11 +33,11 @@ The network setting must agree in three places:
 
 The code only knows two passphrases: `Networks.TESTNET` and `Networks.PUBLIC`. A standalone local network, such as the default Stellar Quickstart standalone network (`Standalone Network ; February 2017`), uses a different passphrase, so its transactions cannot be signed correctly by this code. Local development therefore means a contract deployed to testnet, as described below.
 
-## Local development against a deployed `sorobanlard-contract`
+## Local development against the deployed `Talents-contracts` repository
 
-The contract lives in the separate `sorobanlard-contract` repository. This repo does not contain its deployment steps, so follow that repository's README to deploy it to testnet.
+The contract lives in the separate `Talents-contracts` repository. This repo does not contain its deployment steps, so follow that repository's README to deploy it to testnet.
 
-1. Deploy `sorobanlard-contract` to testnet and note the contract ID it prints.
+1. Deploy the contract from `Talents-contracts` to testnet and note the contract ID it prints.
 2. Create `.env.local`:
 
    ```bash

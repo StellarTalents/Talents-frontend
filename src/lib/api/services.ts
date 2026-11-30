@@ -3,17 +3,25 @@ import type {
   ApiResponse,
   PaginatedResponse,
   Course,
+  Bundle,
   Enrollment,
   Certificate,
   Notification,
   User,
   Category,
   Announcement,
+  Gift,
+  LeaderboardPeriod,
+  LeaderboardResponse,
+  SavedPaymentMethod,
+  StudentEnrollmentRow,
+  StudentDetail,
 } from "@/types";
 
 const isBrowser = typeof window !== "undefined";
 const ANNOUNCEMENTS_STORAGE_KEY = "sorobanlard_announcements";
 const NOTIFICATIONS_STORAGE_KEY = "sorobanlard_notifications";
+const PAYMENT_METHODS_STORAGE_KEY = "sorobanlard_payment_methods";
 
 const readStorage = <T>(key: string, fallback: T): T => {
   if (!isBrowser) return fallback;
@@ -803,6 +811,79 @@ export const twoFactorApi = {
       '/2fa/status',
     );
     return data.data;
+  },
+};
+
+// ----------------------------------------------------------
+// Tags
+// ----------------------------------------------------------
+export const tagsApi = {
+  search: async (query: string): Promise<string[]> => {
+    const { data } = await apiClient.get<
+      ApiResponse<PaginatedResponse<{ label: string }>>
+    >("/tags", { params: { search: query, page: 1, limit: 10 } });
+    return data.data.data.map((tag) => tag.label);
+  },
+};
+
+// ----------------------------------------------------------
+// Gifts
+// ----------------------------------------------------------
+export const giftsApi = {
+  create: async (payload: {
+    courseId: string;
+    recipientEmail: string;
+    message?: string;
+    deliveryDate?: string;
+  }): Promise<Gift> => {
+    const { data } = await apiClient.post<ApiResponse<Gift>>("/gifts", payload);
+    return data.data;
+  },
+
+  getByToken: async (token: string): Promise<Gift> => {
+    const { data } = await apiClient.get<ApiResponse<Gift>>(
+      `/gifts/claim/${encodeURIComponent(token)}`,
+    );
+    return data.data;
+  },
+
+  claim: async (token: string): Promise<void> => {
+    await apiClient.post(`/gifts/claim/${encodeURIComponent(token)}`);
+  },
+};
+
+// ----------------------------------------------------------
+// Leaderboard
+// ----------------------------------------------------------
+export const leaderboardApi = {
+  get: async (period: LeaderboardPeriod): Promise<LeaderboardResponse> => {
+    const { data } = await apiClient.get<
+      ApiResponse<{
+        data: Array<{
+          userId: string;
+          name: string;
+          avatarUrl: string | null;
+          points: number;
+          currentRank: number;
+        }>;
+      }>
+    >("/gamification/leaderboard", {
+      params: { scope: "global", page: 1, limit: 50 },
+    });
+
+    return {
+      period,
+      currentUser: null,
+      entries: data.data.data.map((entry) => ({
+        userId: entry.userId,
+        name: entry.name,
+        avatarUrl: entry.avatarUrl,
+        rank: entry.currentRank,
+        coursesCompleted: entry.points,
+        hoursLearned: 0,
+        streakDays: 0,
+      })),
+    };
   },
 };
 

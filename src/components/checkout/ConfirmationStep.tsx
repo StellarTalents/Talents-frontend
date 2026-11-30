@@ -107,7 +107,7 @@ export function ConfirmationStep({ receipt }: ConfirmationStepProps) {
                     {item.course.title}
                   </p>
                   <p className="text-xs text-ink-500">
-                    {item.course.instructor?.name || 'SorobanLard Instructor'}
+                    {item.course.instructor?.name || 'StellarTalents Instructor'}
                   </p>
                 </div>
               </div>

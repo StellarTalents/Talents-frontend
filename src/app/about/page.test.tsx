@@ -7,7 +7,7 @@ import AboutPage, { metadata } from './page';
 const team = vi.hoisted(() => ({ throwOnRender: false }));
 
 vi.mock('@/components/layout/TopBar', () => ({
-  TopBar: () => <header data-testid="site-header">SorobanLard</header>,
+  TopBar: () => <header data-testid="site-header">StellarTalents</header>,
 }));
 vi.mock('@/components/about/AnimatedCounter', () => ({
   AnimatedCounter: ({ value, suffix = '' }: { value: number; suffix?: string }) => (

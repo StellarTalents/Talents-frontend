@@ -90,9 +90,10 @@ interface SearchStore {
   /** Most recent searches, newest first (capped at MAX_RECENT_SEARCHES). */
   recentSearches: RecentSearch[];
   /** Records the current query/filters into recent history. */
-  addRecentSearch: () => void;
+  addRecentSearch: (query?: string) => void;
   /** Removes all recent search entries. */
   clearHistory: () => void;
+  clearRecentSearches: () => void;
 
   /** User-saved searches for later reuse. */
   savedSearches: SavedSearch[];
@@ -195,8 +196,9 @@ export const useSearchStore = create<SearchStore>()(
         }),
 
       recentSearches: [],
-      addRecentSearch: () => {
-        const current = snapshot(get());
+      addRecentSearch: (query) => {
+        const state = get();
+        const current = snapshot({ ...state, query: query ?? state.query });
         if (isEmptySnapshot(current)) return;
         set((state) => {
           const deduped = state.recentSearches.filter(
@@ -218,6 +220,7 @@ export const useSearchStore = create<SearchStore>()(
         });
       },
       clearHistory: () => set({ recentSearches: [] }),
+      clearRecentSearches: () => set({ recentSearches: [] }),
 
       savedSearches: [],
       saveSearch: (name?: string) => {

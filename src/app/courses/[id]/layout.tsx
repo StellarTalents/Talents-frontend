@@ -10,17 +10,18 @@ import { buildCourseJsonLd } from '@/lib/structured-data';
  */
 type CourseLayoutProps = {
   children: React.ReactNode;
-  params: { id: string };
+  params: Promise<{ id: string }>;
 };
 
-export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
-  const course = await getCourseForMetadata(params.id);
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const course = await getCourseForMetadata(id);
 
   if (!course) {
     return buildMetadata({
       title: 'Course',
       description: `Browse practical, job-ready courses on ${siteConfig.name}.`,
-      path: `/courses/${params.id}`,
+      path: `/courses/${id}`,
     });
   }
 
@@ -40,7 +41,8 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
 }
 
 export default async function CourseDetailLayout({ children, params }: CourseLayoutProps) {
-  const course = await getCourseForMetadata(params.id);
+  const { id } = await params;
+  const course = await getCourseForMetadata(id);
 
   return (
     <>

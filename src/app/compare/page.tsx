@@ -270,7 +270,7 @@ export default function ComparePage() {
                           </div>
                         )}
                         <span className="text-sm text-ink-700">
-                          {course.instructor?.name ?? 'SorobanLard Instructor'}
+                          {course.instructor?.name ?? 'StellarTalents Instructor'}
                         </span>
                       </div>
                     </td>

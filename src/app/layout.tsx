@@ -9,7 +9,7 @@ import { RouteAnnouncer } from '@/components/ui/RouteAnnouncer';
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: { default: 'SorobanLard', template: '%s | SorobanLard' },
+  title: { default: 'StellarTalents', template: '%s | StellarTalents' },
   description: siteConfig.description,
   applicationName: siteConfig.name,
   keywords: [
@@ -20,10 +20,8 @@ export const metadata: Metadata = {
     'baking course',
     'photography course',
     'Africa e-learning',
-    'SorobanLard',
+    'StellarTalents',
   ],
-  description: 'Learn practical skills — tailoring, makeup, baking, photography and more. Africa\'s online vocational skills platform.',
-  metadataBase: new URL('https://sorobanlard.app'),
   icons: { icon: '/favicon.svg' },
   alternates: { canonical: siteUrl },
   openGraph: {

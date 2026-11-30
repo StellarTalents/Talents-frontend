@@ -127,7 +127,7 @@ export function OrderReview({ onNext }: OrderReviewProps) {
                   {item.course.title}
                 </h3>
                 <p className="mt-0.5 text-xs text-ink-500">
-                  {item.course.instructor?.name || 'SorobanLard Instructor'}
+                  {item.course.instructor?.name || 'StellarTalents Instructor'}
                 </p>
                 <div className="mt-1 flex items-center gap-2">
                   <span className="text-xs text-leaf-600 font-medium">

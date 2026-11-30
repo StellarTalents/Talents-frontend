@@ -324,7 +324,7 @@ export default async function CategoryPage({
                     {/* Info */}
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-semibold text-ink-900 truncate">
-                        {inst.name ?? 'SorobanLard Instructor'}
+                        {inst.name ?? 'StellarTalents Instructor'}
                       </p>
                       {inst.bio && (
                         <p className="text-xs text-ink-500 mt-0.5 line-clamp-2">

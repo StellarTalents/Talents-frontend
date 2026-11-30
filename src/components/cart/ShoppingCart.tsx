@@ -1,12 +1,7 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
-import { ShoppingBag, X, ArrowRight } from 'lucide-react';
-import Link from 'next/link';
-import React, { useState} from 'react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { ShoppingBag, X, ArrowRight, Loader2, AlertCircle } from 'lucide-react';
 import { useCartStore } from '@/lib/hooks/use-cart-store';
 import { promoCodesApi } from '@/lib/api/services';
@@ -19,9 +14,6 @@ interface ShoppingCartProps {
   onClose?: () => void;
 }
 
-export function ShoppingCart({ isOpen = true, onClose }: ShoppingCartProps) {
-  const router = useRouter();
-  const { items, removeItem, clearCart, getTotalPrice } = useCartStore();
 function ShoppingCartContent({ isOpen = true, onClose }: ShoppingCartProps) {
   const { items, removeItem, clearCart, getTotalPrice } = useCartStore();
   const [isCheckingOut, setIsCheckingOut] = useState(false);
@@ -38,10 +30,6 @@ function ShoppingCartContent({ isOpen = true, onClose }: ShoppingCartProps) {
       : appliedPromo.discountValue
     : 0;
   const finalPrice = Math.max(0, totalPrice - discountAmount);
-
-  const handleCheckout = () => {
-    router.push('/checkout');
-  };
 
   const handleApplyPromo = async () => {
     if (!promoCode.trim()) {
@@ -143,7 +131,7 @@ function ShoppingCartContent({ isOpen = true, onClose }: ShoppingCartProps) {
                     {item.course.title}
                   </h3>
                   <p className="text-xs text-ink-500 mt-1">
-                    by {item.course.instructor?.name || 'SorobanLard Instructor'}
+                    by {item.course.instructor?.name || 'StellarTalents Instructor'}
                   </p>
                   <p className="text-base font-bold text-sorobanlard-primary mt-2">
                     {formatUsdc(item.course.price)}
@@ -251,27 +239,13 @@ function ShoppingCartContent({ isOpen = true, onClose }: ShoppingCartProps) {
             </div>
 
             {/* Action Buttons */}
-            <Link href="/checkout">
-              <Button
-                fullWidth
-                variant="primary"
-                size="lg"
-                icon={<ArrowRight className="w-4 h-4" />}
-                iconPosition="right"
-              >
-                Proceed to Checkout
-              </Button>
-            </Link>
-            <Button
-              fullWidth
-              variant="primary"
-              size="lg"
-              onClick={handleCheckout}
-              icon={<ArrowRight className="w-4 h-4" />}
-              iconPosition="right"
+            <Link
+              href="/checkout"
+              className="btn-primary flex w-full items-center justify-center gap-2"
             >
               Proceed to Checkout
-            </Button>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
 
             <button
               onClick={clearCart}

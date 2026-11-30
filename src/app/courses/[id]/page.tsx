@@ -4,23 +4,24 @@ import { formatUsdc, courseTotalMins } from '@/lib/utils';
 import type { Course } from '@/types';
 import RecentlyViewedTracker from '@/components/courses/RecentlyViewedTracker';
 import { Breadcrumb } from '@/components/ui';
-import CurriculumAccordion from '@/components/courses/CurriculumAccordion';
+import { CurriculumAccordion } from '@/components/courses/CurriculumAccordion';
 
 // Metadata and JSON-LD are handled by the server layout at
 // src/app/courses/[id]/layout.tsx — no need to duplicate them here.
 
 interface Props {
-  params: {
+  params: Promise<{
     id: string;
-  };
+  }>;
 }
 
 export default async function CoursePage({ params }: Props) {
+  const { id } = await params;
   let course: Course | null = null;
   let error = false;
 
   try {
-    course = await coursesApi.get(params.id);
+    course = await coursesApi.get(id);
   } catch {
     error = true;
   }
@@ -89,7 +90,7 @@ export default async function CoursePage({ params }: Props) {
               <h1 className="font-display text-4xl font-bold text-ink-900">{course.title}</h1>
               <p className="text-lg leading-relaxed text-ink-500">
                 {course.description ??
-                  'A practical SorobanLard course with verified lessons and certification.'}
+                  'A practical StellarTalents course with verified lessons and certification.'}
               </p>
             </div>
 
@@ -114,7 +115,7 @@ export default async function CoursePage({ params }: Props) {
                 </p>
                 <p>
                   <span className="font-medium text-ink-900">Instructor:</span>{' '}
-                  {course.instructor?.name ?? 'SorobanLard Instructor'}
+                  {course.instructor?.name ?? 'StellarTalents Instructor'}
                 </p>
               </div>
             </div>

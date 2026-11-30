@@ -23,7 +23,7 @@ interface ReminderSchedule {
 }
 
 const STORAGE_KEY = 'sorobanlard_study_reminder';
-const DEFAULT_MESSAGE = "Time to learn! Open SorobanLard and continue your course.";
+const DEFAULT_MESSAGE = "Time to learn! Open StellarTalents and continue your course.";
 
 const DEFAULT_SCHEDULE: ReminderSchedule = {
   enabled: false,
@@ -98,9 +98,9 @@ export function StudyReminder() {
   const fireReminder = useCallback(
     (msg: string) => {
       if (notifPermission === 'granted' && 'Notification' in window) {
-        new Notification('SorobanLard Study Reminder 🎓', {
+        new Notification('StellarTalents Study Reminder 🎓', {
           body: msg,
-          icon: '/sorobanlard-og.svg',
+          icon: '/stellartalents-og.svg',
         });
       } else {
         toast.info({ title: 'Study Reminder 🎓', description: msg, duration: 8000 });

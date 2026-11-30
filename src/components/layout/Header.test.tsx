@@ -224,7 +224,7 @@ describe('Header – mobile menu disclosure semantics', () => {
       '/signup',
     );
     expect(
-      screen.getByRole('link', { name: 'Teach on SorobanLard' }),
+      screen.getByRole('link', { name: 'Teach on StellarTalents' }),
     ).toHaveAttribute('aria-current', 'page');
     expect(screen.getByRole('link', { name: 'Team Plans' })).not.toHaveAttribute(
       'aria-current',

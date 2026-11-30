@@ -28,18 +28,18 @@ describe('RouteAnnouncer', () => {
   });
 
   it('announces dynamic route client-side navigations using document.title', () => {
-    document.title = 'Course 101 | SorobanLard';
+    document.title = 'Course 101 | StellarTalents';
     currentPathname = '/dashboard/courses/101';
     const { rerender } = render(<RouteAnnouncer />);
 
-    expect(screen.getByRole('status')).toHaveTextContent('Navigated to Course 101 | SorobanLard');
+    expect(screen.getByRole('status')).toHaveTextContent('Navigated to Course 101 | StellarTalents');
 
     // Simulate navigation to another dynamic route
-    document.title = 'Course 102 | SorobanLard';
+    document.title = 'Course 102 | StellarTalents';
     currentPathname = '/dashboard/courses/102';
     rerender(<RouteAnnouncer />);
 
-    expect(screen.getByRole('status')).toHaveTextContent('Navigated to Course 102 | SorobanLard');
+    expect(screen.getByRole('status')).toHaveTextContent('Navigated to Course 102 | StellarTalents');
   });
 
   it('falls back to h1 heading text when document.title is empty', () => {

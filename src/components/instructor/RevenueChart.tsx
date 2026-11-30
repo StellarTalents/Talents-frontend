@@ -2,7 +2,6 @@
 
 import { useMemo } from 'react';
 import dynamic from 'next/dynamic';
-import type { TooltipProps } from 'recharts';
 import { Download } from 'lucide-react';
 import { format } from 'date-fns';
 import { formatUsdc } from '@/lib/utils';
@@ -27,7 +26,7 @@ interface RevenueChartProps {
 /**
  * Custom tooltip for the revenue chart showing formatted values
  */
-function CustomTooltip(props: TooltipProps<number, string>) {
+function CustomTooltip(props: { active?: boolean; payload?: Array<{ payload: RevenueData }> }) {
   const { active, payload } = props;
 
   if (!active || !payload || !payload.length) {

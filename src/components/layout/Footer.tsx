@@ -97,10 +97,10 @@ function NewsletterForm() {
 
 const FOOTER_COLUMNS = [
   {
-    title: 'About SorobanLard',
+    title: 'About StellarTalents',
     links: [
       { label: 'Our story', href: '/about' },
-      { label: 'Teach on SorobanLard', href: '/teach' },
+      { label: 'Teach on StellarTalents', href: '/teach' },
       { label: 'Team plans', href: '/teams' },
       { label: 'Careers', href: '/#careers' },
       { label: 'Partner with us', href: '/#partners' },
@@ -179,7 +179,7 @@ export function Footer() {
         <div className="mb-10 flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between lg:hidden">
           <div className="space-y-1">
             <p className="font-display text-xl font-semibold tracking-tight text-white">
-              SorobanLard
+              StellarTalents
             </p>
             <p className="max-w-xs text-sm leading-relaxed text-slate-300">
               Empowering ambitious learners across Africa with practical online courses.
@@ -194,10 +194,10 @@ export function Footer() {
           <div className="space-y-6">
             <div className="space-y-3">
               <p className="font-display text-xl font-semibold tracking-tight text-white">
-                SorobanLard
+                StellarTalents
               </p>
               <p className="text-sm leading-7 text-slate-300">
-                SorobanLard empowers ambitious learners across Africa with practical online courses
+                StellarTalents empowers ambitious learners across Africa with practical online courses
                 in tailoring, makeup, baking, and photography.
               </p>
             </div>
@@ -296,7 +296,7 @@ export function Footer() {
         {/* ── Bottom bar ── */}
         <div className="mt-8 border-t border-white/10 pt-8 sm:flex sm:items-center sm:justify-between">
           <p className="text-sm text-slate-400">
-            © {currentYear} SorobanLard. All rights reserved.
+            © {currentYear} StellarTalents. All rights reserved.
           </p>
           {/* Social row visible on mobile bottom bar */}
           <div className="mt-6 sm:mt-0 lg:hidden">
@@ -319,7 +319,7 @@ function SocialRow() {
           href={social.href}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={`Follow SorobanLard on ${social.label}`}
+          aria-label={`Follow StellarTalents on ${social.label}`}
           role="listitem"
           className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/5 text-slate-300 transition hover:border-[#7F77DD] hover:bg-[#7F77DD]/20 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7F77DD]"
         >

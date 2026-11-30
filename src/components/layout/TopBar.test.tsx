@@ -43,7 +43,7 @@ describe('TopBar', () => {
   it('renders the brand and login/signup links when disconnected', () => {
     render(<TopBar />);
 
-    expect(screen.getByText('SorobanLard')).toBeInTheDocument();
+    expect(screen.getByText('StellarTalents')).toBeInTheDocument();
     expect(screen.getAllByText('Login').length).toBeGreaterThan(0);
     expect(screen.getByText('Signup')).toBeInTheDocument();
   });

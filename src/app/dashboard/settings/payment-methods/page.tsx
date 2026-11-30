@@ -133,7 +133,7 @@ export default function PaymentMethodsPage() {
           <div>
             <h1 className="section-heading">Payment methods</h1>
             <p className="text-sm text-ink-500 mt-1">
-              Saved cards for faster checkout. Card numbers are stored securely by Stripe, never by SorobanLard.
+              Saved cards for faster checkout. Card numbers are stored securely by Stripe, never by StellarTalents.
             </p>
           </div>
           <Button

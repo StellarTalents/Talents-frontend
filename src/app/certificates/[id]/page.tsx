@@ -5,16 +5,14 @@ import { Award, CheckCircle2, XCircle, ExternalLink } from 'lucide-react';
 import Link from 'next/link';
 import { SocialShare } from '@/components/ui/SocialShare';
 
-const DEFAULT_OG_IMAGE = '/sorobanlard-og.svg';
-
-const DEFAULT_OG_IMAGE = '/sorobanlard-og.svg';
+const DEFAULT_OG_IMAGE = '/stellartalents-og.svg';
 
 interface Props { params: { id: string } }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const defaultTitle = 'SorobanLard Certificate';
+  const defaultTitle = 'StellarTalents Certificate';
   const defaultDescription =
-    'Verify SorobanLard certificate ownership and completion details for students and courses.';
+    'Verify StellarTalents certificate ownership and completion details for students and courses.';
 
   try {
     const result = await certificatesApi.verify(params.id);
@@ -22,9 +20,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const studentName =
       cert?.student?.name ||
       (cert?.student?.stellarAddress ? shortAddress(cert.student.stellarAddress, 6) : 'Learner');
-    const courseTitle = cert?.courseTitle ?? cert?.course?.title ?? 'SorobanLard course';
-    const title = `${studentName} • ${courseTitle} | SorobanLard Certificate`;
-    const description = `${studentName} completed ${courseTitle} on SorobanLard. Verify certificate ${params.id}.`;
+    const courseTitle = cert?.courseTitle ?? cert?.course?.title ?? 'StellarTalents course';
+    const title = `${studentName} • ${courseTitle} | StellarTalents Certificate`;
+    const description = `${studentName} completed ${courseTitle} on StellarTalents. Verify certificate ${params.id}.`;
 
     return {
       title,
@@ -33,7 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         title,
         description,
         url: `https://sorobanlard.app/certificates/${params.id}`,
-        siteName: 'SorobanLard',
+        siteName: 'StellarTalents',
         type: 'article',
         images: [{ url: DEFAULT_OG_IMAGE, alt: title }],
       },
@@ -52,9 +50,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         title: defaultTitle,
         description: defaultDescription,
         url: `https://sorobanlard.app/certificates/${params.id}`,
-        siteName: 'SorobanLard',
+        siteName: 'StellarTalents',
         type: 'article',
-        images: [{ url: DEFAULT_OG_IMAGE, alt: 'SorobanLard Certificate' }],
+        images: [{ url: DEFAULT_OG_IMAGE, alt: 'StellarTalents Certificate' }],
       },
       twitter: {
         card: 'summary_large_image',
@@ -86,7 +84,7 @@ export default async function CertificateVerifyPage({ params }: Props) {
         {/* Header */}
         <div className="text-center mb-8">
           <Link href="/" className="font-display text-xl font-semibold text-ink-900">
-            SorobanLard
+            StellarTalents
           </Link>
           <p className="text-sm text-ink-400 mt-1">Certificate Verification</p>
         </div>
@@ -142,7 +140,7 @@ export default async function CertificateVerifyPage({ params }: Props) {
                   {cert.courseTitle}
                 </h1>
                 <p className="text-sm text-ink-500 mt-1">
-                  taught by {cert.course?.instructor?.name ?? 'SorobanLard Instructor'}
+                  taught by {cert.course?.instructor?.name ?? 'StellarTalents Instructor'}
                 </p>
               </div>
 

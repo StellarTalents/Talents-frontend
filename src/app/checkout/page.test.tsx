@@ -31,7 +31,7 @@ vi.mock('@/lib/hooks/use-cart-store', () => ({
   }),
 }));
 vi.mock('@/components/layout/TopBar', () => ({
-  TopBar: () => <header data-testid="site-header">SorobanLard</header>,
+  TopBar: () => <header data-testid="site-header">StellarTalents</header>,
 }));
 vi.mock('@/components/checkout/StripeProvider', () => ({
   StripeProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
@@ -70,7 +70,7 @@ describe('CheckoutPage (#408)', () => {
   it('exports page metadata and renders the site layout', () => {
     render(<CheckoutPage />);
     expect(metadata).toMatchObject({ title: 'Checkout' });
-    expect(screen.getByTestId('site-header')).toHaveTextContent('SorobanLard');
+    expect(screen.getByTestId('site-header')).toHaveTextContent('StellarTalents');
     expect(screen.getByRole('navigation', { name: 'Checkout progress' })).toBeInTheDocument();
   });
 

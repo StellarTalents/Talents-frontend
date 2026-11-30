@@ -45,7 +45,7 @@ describe('Top-rated courses page', () => {
     render(<TopRatedCoursesPage />);
 
     expect(
-      screen.getByRole('heading', { name: 'Top Rated Courses on SorobanLard' }),
+      screen.getByRole('heading', { name: 'Top Rated Courses on StellarTalents' }),
     ).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Filter by Category' })).toBeInTheDocument();
     expect(await screen.findByText('Advanced Pastry')).toBeInTheDocument();

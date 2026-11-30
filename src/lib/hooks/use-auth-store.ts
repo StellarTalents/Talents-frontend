@@ -133,15 +133,13 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   disconnectWallet: async () => {
-    const address = get().address;
-    if (!address) return;
-    set({ disconnectingWallet: true });
+    if (!get().address) return;
+    set({ disconnectingWallet: true, walletDisconnectError: null });
     try {
-      await usersApi.disconnectWallet();
       clearPersistedAuth();
       set({ address: null, token: null, user: null, isConnected: false, accountMismatch: false });
     } catch (error) {
-      set({ walletDisconnectError: error.message });
+      set({ walletDisconnectError: error instanceof Error ? error.message : 'Unable to disconnect wallet.' });
     } finally {
       set({ disconnectingWallet: false });
     }

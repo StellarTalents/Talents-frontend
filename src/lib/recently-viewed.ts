@@ -52,3 +52,12 @@ export function recordRecentlyViewed(courseId: string, now = Date.now()): void {
     ...entries,
   ].slice(0, RECENTLY_VIEWED_LIMIT));
 }
+
+export function clearRecentlyViewed(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.removeItem(RECENTLY_VIEWED_KEY);
+  } catch {
+    // Browsing history is best-effort when storage is unavailable.
+  }
+}

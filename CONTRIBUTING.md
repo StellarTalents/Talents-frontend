@@ -1,6 +1,6 @@
-# Contributing to SorobanLard Frontend
+# Contributing to StellarTalents Frontend
 
-Thanks for helping build SorobanLard. This guide covers local setup, the conventions we use for
+Thanks for helping build StellarTalents. This guide covers local setup, the conventions we use for
 branches, commits and pull requests, and what we expect before a PR is reviewed.
 
 ## Local setup
@@ -8,8 +8,8 @@ branches, commits and pull requests, and what we expect before a PR is reviewed.
 Requirements: Node.js 20+ and npm.
 
 ```bash
-git clone https://github.com/<your-username>/SLFrontend.git
-cd SLFrontend
+git clone https://github.com/<your-username>/Talents-frontend.git
+cd Talents-frontend
 cp .env.example .env.local   # fill in contract ID + backend URL
 npm install
 npm run dev                  # http://localhost:3001
@@ -20,7 +20,7 @@ Install [Freighter](https://freighter.app) and switch it to Testnet to use walle
 Keep your fork in sync with upstream before starting new work:
 
 ```bash
-git remote add upstream https://github.com/SorobanLard/SLFrontend.git
+git remote add upstream https://github.com/StellarTalents/Talents-frontend.git
 git fetch upstream
 git checkout -b fix/<short-topic>-<issue-number> upstream/main
 ```

@@ -93,7 +93,7 @@ interface Column {
 // ── Data ───────────────────────────────────────────────────────────────────
 const columns: Column[] = [
   {
-    heading: "About SorobanLard",
+    heading: "About StellarTalents",
     links: [
       { label: "Our Story", href: "/about" },
       { label: "Meet the Team", href: "/about/team" },
@@ -557,12 +557,12 @@ export default function Footer() {
                 letterSpacing: "-0.01em",
               }}
             >
-              SorobanLard
+              StellarTalents
             </span>
           </Link>
           <p className="footer-brand-tagline">Where ambition meets education.</p>
           <p className="footer-brand-desc">
-            SorobanLard-Hub is your launchpad for world-class courses,
+            StellarTalents-Hub is your launchpad for world-class courses,
             industry-recognised certifications, and a community of learners who
             refuse to stand still.
           </p>
@@ -629,7 +629,7 @@ export default function Footer() {
       {/* ── Bottom bar ── */}
       <div className="footer-bottom">
         <p className="footer-copyright">
-          &copy; {year} SorobanLard. All rights reserved.
+          &copy; {year} StellarTalents. All rights reserved.
         </p>
         <div className="footer-socials">
           {socials.map((s) => (

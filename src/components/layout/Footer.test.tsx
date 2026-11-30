@@ -30,11 +30,11 @@ describe('Footer', () => {
       }),
     ).toBeInTheDocument();
     expect(
-      within(footer).getByText(`© ${new Date().getFullYear()} SorobanLard. All rights reserved.`),
+      within(footer).getByText(`© ${new Date().getFullYear()} StellarTalents. All rights reserved.`),
     ).toBeInTheDocument();
 
     const linkedInLinks = within(footer).getAllByRole('listitem', {
-      name: 'Follow SorobanLard on LinkedIn',
+      name: 'Follow StellarTalents on LinkedIn',
     });
     expect(linkedInLinks[0]).toHaveAttribute(
       'href',
@@ -48,7 +48,7 @@ describe('Footer', () => {
     const user = userEvent.setup();
     render(<Footer />);
 
-    const aboutSection = screen.getByRole('button', { name: 'About SorobanLard' });
+    const aboutSection = screen.getByRole('button', { name: 'About StellarTalents' });
     expect(aboutSection).toHaveAttribute('aria-expanded', 'false');
 
     await user.click(aboutSection);

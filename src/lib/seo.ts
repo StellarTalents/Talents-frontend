@@ -8,7 +8,7 @@ import type { Metadata } from 'next';
 export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://sorobanlard.com').replace(/\/+$/, '');
 
 export const siteConfig = {
-  name: 'SorobanLard',
+  name: 'StellarTalents',
   url: siteUrl,
   description:
     'Learn practical skills — tailoring, makeup, baking, photography and more. Africa\'s online vocational skills platform.',
@@ -45,7 +45,7 @@ export function absoluteUrl(path: string): string {
 }
 
 type PageSeo = {
-  /** Page-level title; the root layout appends " | SorobanLard". */
+  /** Page-level title; the root layout appends " | StellarTalents". */
   title?: string;
   description?: string;
   /** Path this page is canonically served from, e.g. `/courses`. */
@@ -58,7 +58,7 @@ type PageSeo = {
 
 /**
  * Builds the per-page metadata block: canonical, Open Graph and Twitter Card.
- * Open Graph titles are spelled out in full because the `%s | SorobanLard` template
+ * Open Graph titles are spelled out in full because the `%s | StellarTalents` template
  * only applies to the `<title>` tag, not to og:title / twitter:title.
  */
 export function buildMetadata({
@@ -125,20 +125,6 @@ export function buildPaginatedMetadata({
   const resolvedDescription = description ?? siteConfig.description;
   const socialTitle = title ? `${title} | ${siteConfig.name}` : siteConfig.name;
 
-  // Build prev/next links
-  const links: Array<{ rel: string; href: string }> = [];
-
-  if (currentPage > 1) {
-    const prevPage = currentPage - 1;
-    const prevPath = prevPage === 1 ? basePath : `${basePath}?page=${prevPage}`;
-    links.push({ rel: 'prev', href: absoluteUrl(prevPath) });
-  }
-
-  if (currentPage < totalPages) {
-    const nextPath = `${basePath}?page=${currentPage + 1}`;
-    links.push({ rel: 'next', href: absoluteUrl(nextPath) });
-  }
-
   return {
     ...(title ? { title } : {}),
     description: resolvedDescription,
@@ -161,7 +147,5 @@ export function buildPaginatedMetadata({
       ...(siteConfig.twitterHandle ? { site: siteConfig.twitterHandle } : {}),
       ...(images ? { images } : {}),
     },
-    // Add other links for prev/next
-    ...(links.length > 0 ? { other: links } : {}),
   };
 }

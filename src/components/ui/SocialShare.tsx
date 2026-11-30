@@ -110,7 +110,7 @@ export function SocialShare({
   const shareUrl = toAbsoluteUrl(url);
   const encodedUrl = encodeURIComponent(shareUrl);
 
-  const achievementText = shareText ?? `I just completed ${courseTitle} on SorobanLard! #SorobanLard`;
+  const achievementText = shareText ?? `I just completed ${courseTitle} on StellarTalents! #StellarTalents`;
   const encodedAchievementText = encodeURIComponent(achievementText);
 
   const handleCopyLink = async () => {

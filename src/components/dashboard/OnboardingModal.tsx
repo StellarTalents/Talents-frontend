@@ -29,7 +29,7 @@ interface OnboardingStep {
 const STEPS: OnboardingStep[] = [
   {
     id: 1,
-    title: 'Welcome to SorobanLard',
+    title: 'Welcome to StellarTalents',
     description: "Let's get started on your learning journey",
   },
   {
@@ -145,7 +145,7 @@ export function OnboardingModal({ onClose }: OnboardingModalProps) {
             <div className="text-center space-y-6">
               <div className="text-6xl mb-4">🎓</div>
               <h1 className="font-display text-3xl font-bold text-ink-900">
-                Welcome to SorobanLard
+                Welcome to StellarTalents
               </h1>
               <p className="text-lg text-ink-600">
                 Let's get started on your learning journey
