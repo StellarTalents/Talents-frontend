@@ -1,6 +1,5 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { ConfirmationStep } from '../ConfirmationStep';
 import type { CartItem } from '@/lib/hooks/use-cart-store';
 
@@ -68,6 +67,8 @@ describe('ConfirmationStep', () => {
   beforeEach(() => {
     vi.useFakeTimers();
   });
+
+  afterEach(() => vi.useRealTimers());
 
   afterEach(() => {
     vi.useRealTimers();
@@ -156,7 +157,7 @@ describe('ConfirmationStep', () => {
 
     it('shows correct number of certificates', async () => {
       render(<ConfirmationStep receipt={mockReceipt} />);
-      expect(screen.getByText(/you've earned 2/i)).toBeInTheDocument();
+      expect(screen.getByText((_, element) => element?.tagName === 'P' && Boolean(element.textContent?.includes("You've earned 2 new course certificates!")))).toBeInTheDocument();
     });
 
     it('uses singular form for single certificate', async () => {
@@ -165,7 +166,7 @@ describe('ConfirmationStep', () => {
         items: [mockReceipt.items[0]],
       };
       render(<ConfirmationStep receipt={singleItemReceipt} />);
-      expect(screen.getByText(/you've earned 1 new course certificate!/i)).toBeInTheDocument();
+      expect(screen.getByText((_, element) => element?.tagName === 'P' && Boolean(element.textContent?.includes("You've earned 1 new course certificate!")))).toBeInTheDocument();
     });
 
     it('uses plural form for multiple certificates', async () => {
@@ -187,25 +188,21 @@ describe('ConfirmationStep', () => {
   });
 
   describe('Download Receipt', () => {
-    it('calls handleDownloadReceipt when download button is clicked', async () => {
-      const user = userEvent.setup({ delay: null });
+    it('generates a receipt after the download button is clicked', async () => {
       render(<ConfirmationStep receipt={mockReceipt} />);
       const downloadButton = screen.getByRole('button', { name: /download receipt/i });
-      await user.click(downloadButton);
-      // The button should show loading state briefly
-      expect(downloadButton).toBeInTheDocument();
+      fireEvent.click(downloadButton);
+      expect(screen.getByRole('button', { name: /generating/i })).toBeDisabled();
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1200);
+      });
+      expect(screen.getByRole('button', { name: /download receipt/i })).toBeEnabled();
     });
 
     it('shows loading text while downloading', async () => {
-      const user = userEvent.setup({ delay: null });
       render(<ConfirmationStep receipt={mockReceipt} />);
-      const downloadButton = screen.getByRole('button', { name: /download receipt/i });
-      await user.click(downloadButton);
-
-      // Should show generating state
-      await waitFor(() => {
-        expect(screen.getByText(/generating.../i)).toBeInTheDocument();
-      });
+      fireEvent.click(screen.getByRole('button', { name: /download receipt/i }));
+      expect(screen.getByRole('button', { name: /generating/i })).toBeDisabled();
     });
   });
 
@@ -218,22 +215,20 @@ describe('ConfirmationStep', () => {
 
     it('enables animations after mount', async () => {
       const { container } = render(<ConfirmationStep receipt={mockReceipt} />);
-      vi.advanceTimersByTime(100);
-
-      await waitFor(() => {
-        const successCard = container.querySelector('.shadow-card');
-        expect(successCard).toHaveClass('translate-y-0', 'opacity-100');
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(100);
       });
+      const successCard = container.querySelector('.shadow-card');
+      expect(successCard).toHaveClass('translate-y-0', 'opacity-100');
     });
 
     it('animates checkmark with delay', async () => {
       const { container } = render(<ConfirmationStep receipt={mockReceipt} />);
-      vi.advanceTimersByTime(100);
-
-      await waitFor(() => {
-        const checkmarkContainer = container.querySelector('.bg-leaf-100');
-        expect(checkmarkContainer).toHaveClass('scale-100', 'opacity-100');
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(100);
       });
+      const checkmarkContainer = container.querySelector('.bg-leaf-100');
+      expect(checkmarkContainer).toHaveClass('scale-100', 'opacity-100');
     });
   });
 });

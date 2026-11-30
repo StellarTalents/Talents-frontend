@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { useReducedMotion } from './use-reduced-motion';
 
 describe('useReducedMotion', () => {
-  const STORAGE_KEY = 'sorobanlard_reduced_motion';
+  const STORAGE_KEY = 'stellartalents_reduced_motion';
 
   beforeEach(() => {
     localStorage.clear();
@@ -161,13 +161,13 @@ describe('useReducedMotion', () => {
   describe('OS preference changes', () => {
     it('updates when OS preference changes and no manual override', async () => {
       let mediaQueryListener: ((e: MediaQueryListEvent) => void) | null = null;
+      let matches = false;
 
       Object.defineProperty(window, 'matchMedia', {
         writable: true,
         value: vi.fn().mockImplementation((query) => {
-          const matches = query === '(prefers-reduced-motion: reduce)';
           return {
-            matches,
+            matches: query === '(prefers-reduced-motion: reduce)' && matches,
             media: query,
             onchange: null,
             addEventListener: (event: string, listener: any) => {
@@ -185,6 +185,7 @@ describe('useReducedMotion', () => {
 
       // Simulate OS preference change
       if (mediaQueryListener) {
+        matches = true;
         await act(async () => {
           mediaQueryListener!({
             matches: true,
@@ -235,7 +236,7 @@ describe('useReducedMotion', () => {
   });
 
   describe('Custom events', () => {
-    it('dispatches sorobanlard:reduced-motion-changed on manual override', async () => {
+    it('dispatches stellartalents:reduced-motion-changed on manual override', async () => {
       const dispatchEventSpy = vi.spyOn(window, 'dispatchEvent');
       const { result } = renderHook(() => useReducedMotion());
 
@@ -245,12 +246,12 @@ describe('useReducedMotion', () => {
 
       expect(dispatchEventSpy).toHaveBeenCalledWith(
         expect.objectContaining({
-          type: 'sorobanlard:reduced-motion-changed',
+          type: 'stellartalents:reduced-motion-changed',
         }),
       );
     });
 
-    it('dispatches sorobanlard:reduced-motion-changed on clear override', async () => {
+    it('dispatches stellartalents:reduced-motion-changed on clear override', async () => {
       localStorage.setItem(STORAGE_KEY, 'true');
       const dispatchEventSpy = vi.spyOn(window, 'dispatchEvent');
 
@@ -266,7 +267,7 @@ describe('useReducedMotion', () => {
 
       expect(dispatchEventSpy).toHaveBeenCalledWith(
         expect.objectContaining({
-          type: 'sorobanlard:reduced-motion-changed',
+          type: 'stellartalents:reduced-motion-changed',
         }),
       );
     });

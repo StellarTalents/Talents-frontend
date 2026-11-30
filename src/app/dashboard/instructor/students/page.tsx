@@ -156,8 +156,8 @@ export default function InstructorStudentsPage() {
           icon={Users}
           label="Total students"
           value={totalStudents}
-          color="text-sorobanlard-primary"
-          bg="bg-sorobanlard-lilac/40"
+          color="text-stellartalents-primary"
+          bg="bg-stellartalents-lilac/40"
         />
         <StatCard
           icon={TrendingUp}

@@ -71,7 +71,6 @@ export function CourseBrowser({ showFilters = true }: Props) {
       })
       .catch(() => {})
       .finally(() => setLoading(false));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search, category, level]);
 
   // Load the next page and append results
@@ -174,7 +173,7 @@ export function CourseBrowser({ showFilters = true }: Props) {
           {/* End-of-list message */}
           {!hasMore && !loadingMore && (
             <p className="text-center text-sm text-ink-400 py-8 select-none">
-              You've seen all courses
+              You&apos;ve seen all courses
             </p>
           )}
 

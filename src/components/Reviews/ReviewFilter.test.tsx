@@ -1,33 +1,34 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import ReviewFilter from './ReviewFilter';
+import { ReviewFilter } from './ReviewFilter';
 
 describe('ReviewFilter', () => {
-  it('renders the filter controls', () => {
-    render(<ReviewFilter />);
+  const baseProps = { sortBy: 'most_recent' as const, onSortChange: vi.fn() };
 
-    expect(screen.getByRole('combobox')).toBeInTheDocument();
+  it('renders review count and sorting controls', () => {
+    render(<ReviewFilter {...baseProps} totalReviews={12} />);
+    expect(screen.getByText('12')).toBeInTheDocument();
+    expect(screen.getByRole('toolbar', { name: 'Review sort options' })).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Sort reviews' })).toBeInTheDocument();
   });
 
-  it('renders the default/empty state', () => {
-    render(<ReviewFilter />);
-
-    expect(screen.getByRole('combobox')).toBeInTheDocument();
-    expect(screen.queryByText(/no reviews/i)).not.toBeInTheDocument();
+  it('selects a sort option', () => {
+    const onSortChange = vi.fn();
+    render(<ReviewFilter sortBy="most_recent" onSortChange={onSortChange} />);
+    fireEvent.click(screen.getByRole('button', { name: /most helpful/i }));
+    expect(onSortChange).toHaveBeenCalledWith('most_helpful');
   });
 
-  it('renders with a selected value when provided', () => {
-    render(<ReviewFilter value="5" onChange={() => {}} />);
-
-    expect(screen.getByRole('combobox')).toHaveValue('5');
+  it('clears an active star filter', () => {
+    const onStarFilterChange = vi.fn();
+    render(<ReviewFilter {...baseProps} starFilter={5} onStarFilterChange={onStarFilterChange} />);
+    fireEvent.click(screen.getByRole('button', { name: /clear 5-star filter/i }));
+    expect(onStarFilterChange).toHaveBeenCalledWith(null);
   });
 
-  it('calls onChange when the user selects a filter option', () => {
-    const handleChange = vi.fn();
-    render(<ReviewFilter value="" onChange={handleChange} />);
-
-    fireEvent.change(screen.getByRole('combobox'), { target: { value: '4' } });
-
-    expect(handleChange).toHaveBeenCalledTimes(1);
+  it('opens the mobile sort list', () => {
+    render(<ReviewFilter {...baseProps} />);
+    fireEvent.click(screen.getByRole('button', { name: /sort reviews by: most recent/i }));
+    expect(screen.getByRole('listbox', { name: 'Sort options' })).toBeInTheDocument();
   });
 });

@@ -125,7 +125,7 @@ export default function ReviewsList({
           <button
             type="button"
             onClick={onRetry}
-            className="rounded-lg bg-sorobanlard-primary px-4 py-2 text-xs font-semibold text-white transition-colors hover:opacity-90"
+            className="rounded-lg bg-stellartalents-primary px-4 py-2 text-xs font-semibold text-white transition-colors hover:opacity-90"
           >
             Try again
           </button>
@@ -232,7 +232,7 @@ export default function ReviewsList({
                     onClick={() => handleVote(review.id, "up")}
                     className={
                       vote === "up"
-                        ? "flex items-center gap-1 rounded-lg border border-sorobanlard-primary bg-sorobanlard-primary/10 px-3 py-1 text-sm font-medium text-sorobanlard-primary"
+                        ? "flex items-center gap-1 rounded-lg border border-stellartalents-primary bg-stellartalents-primary/10 px-3 py-1 text-sm font-medium text-stellartalents-primary"
                         : "flex items-center gap-1 rounded-lg border border-ink-200 px-3 py-1 text-sm font-medium text-ink-600 hover:bg-gray-50"
                     }
                   >

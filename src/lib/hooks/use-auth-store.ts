@@ -3,8 +3,8 @@ import type { User } from '@/types';
 import { usersApi } from '@/lib/api/services';
 import { isFreighterInstalled } from '@/lib/stellar/freighter';
 
-const AUTH_TOKEN_KEY = 'sorobanlard_token';
-const AUTH_ADDRESS_KEY = 'sorobanlard_address';
+const AUTH_TOKEN_KEY = 'stellartalents_token';
+const AUTH_ADDRESS_KEY = 'stellartalents_address';
 
 const readCookie = (name: string) => {
   if (typeof document === 'undefined') return null;

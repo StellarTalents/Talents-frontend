@@ -21,7 +21,7 @@ function InitialsAvatar({ name, size = 'md' }: { name: string; size?: 'sm' | 'md
     <div
       aria-hidden="true"
       className={cn(
-        'rounded-full bg-sorobanlard-lilac text-sorobanlard-deep font-semibold flex items-center justify-center shrink-0',
+        'rounded-full bg-stellartalents-lilac text-stellartalents-deep font-semibold flex items-center justify-center shrink-0',
         sizeMap[size],
       )}
     >
@@ -56,7 +56,7 @@ function RelativeDate({ isoDate }: { isoDate: string }) {
 
 function InstructorBadge() {
   return (
-    <span className="inline-flex items-center gap-1 px-1.5 py-0 rounded-full bg-sorobanlard-lilac text-sorobanlard-mid text-[10px] font-semibold tracking-wide uppercase">
+    <span className="inline-flex items-center gap-1 px-1.5 py-0 rounded-full bg-stellartalents-lilac text-stellartalents-mid text-[10px] font-semibold tracking-wide uppercase">
       <MessageSquare className="w-2.5 h-2.5" aria-hidden="true" />
       Instructor
     </span>
@@ -112,7 +112,7 @@ export function QuestionCard({
 
         <div className="flex-1 min-w-0">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-            <span className="text-sm font-semibold text-sorobanlard-deep truncate">
+            <span className="text-sm font-semibold text-stellartalents-deep truncate">
               {question.authorName}
             </span>
             {question.isViewerAuthor && (
@@ -122,14 +122,14 @@ export function QuestionCard({
             )}
             <RelativeDate isoDate={question.createdAt} />
           </div>
-          <h3 className="mt-0.5 text-sm font-semibold text-sorobanlard-deep leading-snug">
+          <h3 className="mt-0.5 text-sm font-semibold text-stellartalents-deep leading-snug">
             {question.title}
           </h3>
         </div>
       </div>
 
       {/* ── Question body ── */}
-      <p className="mt-2.5 text-sm text-sorobanlard-deep/80 leading-relaxed whitespace-pre-line">
+      <p className="mt-2.5 text-sm text-stellartalents-deep/80 leading-relaxed whitespace-pre-line">
         {question.body}
       </p>
 
@@ -141,10 +141,10 @@ export function QuestionCard({
           aria-pressed={question.viewerUpvoted}
           aria-label={question.viewerUpvoted ? 'Remove upvote' : 'Upvote this question'}
           className={cn(
-            'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-sorobanlard-primary focus-visible:ring-offset-1',
+            'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-stellartalents-primary focus-visible:ring-offset-1',
             question.viewerUpvoted
-              ? 'bg-sorobanlard-primary text-white border-sorobanlard-primary hover:bg-sorobanlard-mid hover:border-sorobanlard-mid'
-              : 'bg-white text-sorobanlard-deep border-semantic-border hover:bg-sorobanlard-lilac hover:border-sorobanlard-primary',
+              ? 'bg-stellartalents-primary text-white border-stellartalents-primary hover:bg-stellartalents-mid hover:border-stellartalents-mid'
+              : 'bg-white text-stellartalents-deep border-semantic-border hover:bg-stellartalents-lilac hover:border-stellartalents-primary',
           )}
         >
           <ArrowBigUp className={cn('w-3.5 h-3.5', question.viewerUpvoted && 'fill-white')} aria-hidden="true" />
@@ -155,7 +155,7 @@ export function QuestionCard({
           type="button"
           onClick={() => setExpanded((v) => !v)}
           aria-expanded={expanded}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium text-sorobanlard-deep hover:bg-sorobanlard-lilac transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-sorobanlard-primary"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium text-stellartalents-deep hover:bg-stellartalents-lilac transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-stellartalents-primary"
         >
           <MessageSquare className="w-3.5 h-3.5" aria-hidden="true" />
           {replyCount} {replyCount === 1 ? 'reply' : 'replies'}
@@ -165,7 +165,7 @@ export function QuestionCard({
         <button
           type="button"
           onClick={() => { setShowReplyForm((v) => !v); setExpanded(true); }}
-          className="ml-auto text-xs font-medium text-sorobanlard-primary hover:text-sorobanlard-mid transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-sorobanlard-primary rounded"
+          className="ml-auto text-xs font-medium text-stellartalents-primary hover:text-stellartalents-mid transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-stellartalents-primary rounded"
         >
           Reply
         </button>
@@ -181,7 +181,7 @@ export function QuestionCard({
                   key={reply.id}
                   className={cn(
                     'flex items-start gap-2.5 ml-4 pl-4 border-l-2',
-                    reply.isInstructor ? 'border-sorobanlard-primary/40' : 'border-semantic-border',
+                    reply.isInstructor ? 'border-stellartalents-primary/40' : 'border-semantic-border',
                   )}
                 >
                   {reply.authorAvatarUrl ? (
@@ -195,11 +195,11 @@ export function QuestionCard({
                   )}
                   <div className="flex-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                      <span className="text-xs font-semibold text-sorobanlard-deep">{reply.authorName}</span>
+                      <span className="text-xs font-semibold text-stellartalents-deep">{reply.authorName}</span>
                       {reply.isInstructor && <InstructorBadge />}
                       <RelativeDate isoDate={reply.createdAt} />
                     </div>
-                    <p className="mt-1 text-sm text-sorobanlard-deep/80 leading-relaxed whitespace-pre-line">
+                    <p className="mt-1 text-sm text-stellartalents-deep/80 leading-relaxed whitespace-pre-line">
                       {reply.text}
                     </p>
                   </div>
@@ -224,7 +224,7 @@ export function QuestionCard({
                 onChange={(e) => setReplyText(e.target.value)}
                 rows={3}
                 placeholder="Write a reply…"
-                className="w-full resize-y rounded-xl border border-semantic-border px-3.5 py-2.5 text-sm text-sorobanlard-deep leading-relaxed bg-white placeholder:text-gray-300 focus:outline-none focus:ring-2 focus:ring-sorobanlard-primary focus:border-sorobanlard-primary transition-colors"
+                className="w-full resize-y rounded-xl border border-semantic-border px-3.5 py-2.5 text-sm text-stellartalents-deep leading-relaxed bg-white placeholder:text-gray-300 focus:outline-none focus:ring-2 focus:ring-stellartalents-primary focus:border-stellartalents-primary transition-colors"
               />
               <div className="mt-2 flex items-center gap-2">
                 <button
@@ -234,7 +234,7 @@ export function QuestionCard({
                   className={cn(
                     'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all',
                     replyText.trim() && !submitting
-                      ? 'bg-sorobanlard-primary text-white hover:bg-sorobanlard-mid'
+                      ? 'bg-stellartalents-primary text-white hover:bg-stellartalents-mid'
                       : 'bg-gray-100 text-gray-400 cursor-not-allowed',
                   )}
                 >
@@ -244,7 +244,7 @@ export function QuestionCard({
                 <button
                   type="button"
                   onClick={() => { setShowReplyForm(false); setReplyText(''); }}
-                  className="text-xs font-medium text-semantic-text-muted hover:text-sorobanlard-deep transition-colors"
+                  className="text-xs font-medium text-semantic-text-muted hover:text-stellartalents-deep transition-colors"
                 >
                   Cancel
                 </button>
@@ -255,7 +255,7 @@ export function QuestionCard({
               <button
                 type="button"
                 onClick={() => setShowReplyForm(true)}
-                className="ml-4 pl-4 text-xs font-medium text-sorobanlard-primary hover:text-sorobanlard-mid transition-colors"
+                className="ml-4 pl-4 text-xs font-medium text-stellartalents-primary hover:text-stellartalents-mid transition-colors"
               >
                 Write a reply
               </button>

@@ -46,8 +46,8 @@ vi.mock('@stripe/react-stripe-js', () => {
   };
 
   const stripeInput =
-    (testId: string, withBrand: boolean) =>
-    ({ onChange }: { onChange?: (event: unknown) => void }) =>
+    (testId: string, withBrand: boolean) => {
+    const StripeInput = ({ onChange }: { onChange?: (event: unknown) => void }) =>
       React.createElement('input', {
         'data-testid': testId,
         onChange: (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -59,6 +59,9 @@ vi.mock('@stripe/react-stripe-js', () => {
           });
         },
       });
+    StripeInput.displayName = `MockStripeInput(${testId})`;
+    return StripeInput;
+  };
 
   return {
     CardNumberElement: stripeInput('card-number', true),
@@ -312,7 +315,10 @@ describe('PaymentForm', () => {
 
       expect(complete).toHaveBeenCalledWith('fail');
       expect(onSuccess).not.toHaveBeenCalled();
-      const alert = screen.getByRole('alert');
+      const alert = screen.getAllByRole('alert').find((item) =>
+        item.textContent?.match(/payment not completed/i),
+      );
+      expect(alert).toBeDefined();
       expect(alert).toHaveTextContent(/payment not completed/i);
       expect(alert).toHaveTextContent(/enough funds/i);
       expect(screen.queryByText(/waiting for apple pay/i)).not.toBeInTheDocument();

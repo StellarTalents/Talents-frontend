@@ -185,8 +185,8 @@ export default function PrivacyPage() {
               </ul>
               <p className="mt-4 text-[#5A5578]">
                 To exercise any of these rights, please contact us at{' '}
-                <Link href="mailto:support@sorobanlard.app" className="text-[#7F77DD] hover:underline">
-                  support@sorobanlard.app
+                <Link href="mailto:support@stellartalents.app" className="text-[#7F77DD] hover:underline">
+                  support@stellartalents.app
                 </Link>
                 .
               </p>
@@ -217,14 +217,14 @@ export default function PrivacyPage() {
               <div className="mt-4 space-y-2 text-[#5A5578]">
                 <p>
                   <span className="font-semibold">Email:</span>{' '}
-                  <Link href="mailto:support@sorobanlard.app" className="text-[#7F77DD] hover:underline">
-                    support@sorobanlard.app
+                  <Link href="mailto:support@stellartalents.app" className="text-[#7F77DD] hover:underline">
+                    support@stellartalents.app
                   </Link>
                 </p>
                 <p>
                   <span className="font-semibold">Website:</span>{' '}
-                  <Link href="https://sorobanlard.app" className="text-[#7F77DD] hover:underline">
-                    sorobanlard.app
+                  <Link href="https://stellartalents.app" className="text-[#7F77DD] hover:underline">
+                    stellartalents.app
                   </Link>
                 </p>
               </div>

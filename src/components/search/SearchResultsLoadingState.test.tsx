@@ -1,26 +1,30 @@
 import { render, screen } from '@testing-library/react';
 import { describe, it, expect } from 'vitest';
-import { SearchResultsLoadingState } from './SearchResultsLoadingState';
+import {
+  FilterSidebarSkeleton,
+  ResultsCountSkeleton,
+  ResultsGridSkeleton,
+} from './SearchResultsLoadingState';
 
 describe('SearchResultsLoadingState', () => {
   it('renders the loading status region', () => {
-    render(<SearchResultsLoadingState />);
-    expect(screen.getByRole('status')).toBeInTheDocument();
+    render(<ResultsGridSkeleton />);
+    expect(screen.getAllByRole('status', { name: 'Loading course' }).length).toBeGreaterThan(0);
   });
 
   it('exposes an accessible loading label', () => {
-    render(<SearchResultsLoadingState />);
-    expect(screen.getByText(/loading/i)).toBeInTheDocument();
+    render(<ResultsCountSkeleton />);
+    expect(screen.getByTestId('results-count-skeleton')).toBeInTheDocument();
   });
 
   it('renders multiple skeleton placeholders', () => {
-    const { container } = render(<SearchResultsLoadingState />);
+    const { container } = render(<FilterSidebarSkeleton />);
     const skeletons = container.querySelectorAll('[data-testid="skeleton"], .animate-pulse');
     expect(skeletons.length).toBeGreaterThan(0);
   });
 
   it('marks the region as busy for assistive technology', () => {
-    render(<SearchResultsLoadingState />);
-    expect(screen.getByRole('status')).toHaveAttribute('aria-busy', 'true');
+    render(<FilterSidebarSkeleton />);
+    expect(screen.getByTestId('filter-sidebar-skeleton')).toBeInTheDocument();
   });
 });

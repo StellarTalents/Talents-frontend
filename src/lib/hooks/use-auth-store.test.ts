@@ -6,7 +6,7 @@ import { useAuthStore } from './use-auth-store';
 describe('useAuthStore rehydrate', () => {
   beforeEach(() => {
     localStorage.clear();
-    document.cookie = 'sorobanlard_token=; path=/; max-age=0';
+    document.cookie = 'stellartalents_token=; path=/; max-age=0';
     useAuthStore.setState({
       address: null,
       token: null,
@@ -17,8 +17,8 @@ describe('useAuthStore rehydrate', () => {
 
   it('clears stale auth state when the server cookie has expired', () => {
     const staleToken = 'stale-token';
-    localStorage.setItem('sorobanlard_token', staleToken);
-    localStorage.setItem('sorobanlard_address', 'GTEST123');
+    localStorage.setItem('stellartalents_token', staleToken);
+    localStorage.setItem('stellartalents_address', 'GTEST123');
 
     const { result } = renderHook(() => useAuthStore());
 
@@ -29,7 +29,7 @@ describe('useAuthStore rehydrate', () => {
     expect(result.current.isConnected).toBe(false);
     expect(result.current.token).toBeNull();
     expect(result.current.address).toBeNull();
-    expect(localStorage.getItem('sorobanlard_token')).toBeNull();
-    expect(localStorage.getItem('sorobanlard_address')).toBeNull();
+    expect(localStorage.getItem('stellartalents_token')).toBeNull();
+    expect(localStorage.getItem('stellartalents_address')).toBeNull();
   });
 });

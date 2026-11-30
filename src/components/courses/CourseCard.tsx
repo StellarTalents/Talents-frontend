@@ -20,8 +20,8 @@ const BLUR_DATA_URL =
 type BadgeVariant = 'bestseller' | 'new' | 'hot';
 
 const BADGE_STYLES: Record<BadgeVariant, string> = {
-  bestseller: 'bg-sorobanlard-lilac text-sorobanlard-deep',
-  new:        'bg-sorobanlard-lilac text-sorobanlard-deep',
+  bestseller: 'bg-stellartalents-lilac text-stellartalents-deep',
+  new:        'bg-stellartalents-lilac text-stellartalents-deep',
   hot:        'bg-orange-100 text-orange-700',
 };
 
@@ -103,7 +103,7 @@ function CourseCardComponent({
     <Link
       href={dest}
       aria-label={`View course: ${course.title}`}
-      className="group block relative rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sorobanlard-primary focus-visible:ring-offset-2"
+      className="group block relative rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stellartalents-primary focus-visible:ring-offset-2"
     >
       <article
         data-course-card
@@ -171,7 +171,7 @@ function CourseCardComponent({
                 ? `Remove from wishlist: ${course.title}`
                 : `Add to wishlist: ${course.title}`
             }
-            className="absolute top-2.5 right-2.5 p-1.5 rounded-full bg-white/90 hover:bg-white shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-sorobanlard-primary"
+            className="absolute top-2.5 right-2.5 p-1.5 rounded-full bg-white/90 hover:bg-white shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-stellartalents-primary"
           >
             <Heart
               aria-hidden="true"
@@ -204,6 +204,28 @@ function CourseCardComponent({
           <p className="text-xs text-ink-500 mb-3 truncate">
             {course.instructor?.name ?? 'StellarTalents Instructor'}
           </p>
+
+          {showProgress !== undefined && (
+            <div className="mb-3" aria-label="Course progress">
+              <div className="mb-1 flex items-center justify-between text-xs text-ink-500">
+                <span>Progress</span>
+                <span>{Math.round(Math.max(0, Math.min(100, showProgress)))}% complete</span>
+              </div>
+              <div
+                role="progressbar"
+                aria-label={`${course.title} progress`}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={Math.round(Math.max(0, Math.min(100, showProgress)))}
+                className="h-1.5 overflow-hidden rounded-full bg-ink-100"
+              >
+                <div
+                  className="h-full rounded-full bg-stellartalents-primary"
+                  style={{ width: `${Math.max(0, Math.min(100, showProgress))}%` }}
+                />
+              </div>
+            </div>
+          )}
 
           {/* Star rating + review count */}
           {rating !== null && (
@@ -245,7 +267,9 @@ function CourseCardComponent({
           {/* Price */}
           <div className="flex items-baseline gap-2">
             <span className="text-base font-bold text-ink-900">
-              {course.price === 0 ? 'Free' : formatUsdc(course.price)}
+              {course.price === 0
+                ? freeCta ? 'Enroll Free' : 'Free'
+                : formatUsdc(course.price)}
             </span>
             {hasDiscount && (
               <>

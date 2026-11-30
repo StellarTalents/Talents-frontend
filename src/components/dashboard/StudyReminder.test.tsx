@@ -19,7 +19,7 @@ vi.mock('@/lib/hooks/use-toast', () => ({
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 
-const STORAGE_KEY = 'sorobanlard_study_reminder';
+const STORAGE_KEY = 'stellartalents_study_reminder';
 
 function renderReminder() {
   return render(<StudyReminder />);

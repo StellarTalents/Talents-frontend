@@ -38,16 +38,13 @@ const questions: QuizQuestion[] = [
 describe("QuizComponent", () => {
   it("shows one question at a time with progress", () => {
     render(<QuizComponent questions={questions} />);
-    expect(screen.getByText("Question 1 of 3")).toBeInTheDocument();
+    expect(screen.getByRole("progressbar", { name: "Question 1 of 3" })).toBeInTheDocument();
     expect(
       screen.getByText("Which planet is closest to the Sun?"),
     ).toBeInTheDocument();
     expect(
       screen.queryByText("Select all gas giants."),
     ).not.toBeInTheDocument();
-    expect(
-      screen.getByRole("progressbar", { name: "Question 1 of 3" }),
-    ).toBeInTheDocument();
   });
 
   it("renders multiple choice options as radios", () => {
@@ -184,7 +181,7 @@ describe("QuizComponent", () => {
     await user.click(screen.getByRole("button", { name: "See Results" }));
     await user.click(screen.getByRole("button", { name: "Retake" }));
 
-    expect(screen.getByText("Question 1 of 3")).toBeInTheDocument();
+    expect(screen.getByRole("progressbar", { name: "Question 1 of 3" })).toBeInTheDocument();
   });
 
   it("calls onComplete with score and pass state", async () => {

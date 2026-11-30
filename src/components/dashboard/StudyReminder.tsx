@@ -22,7 +22,7 @@ interface ReminderSchedule {
   message: string;
 }
 
-const STORAGE_KEY = 'sorobanlard_study_reminder';
+const STORAGE_KEY = 'stellartalents_study_reminder';
 const DEFAULT_MESSAGE = "Time to learn! Open StellarTalents and continue your course.";
 
 const DEFAULT_SCHEDULE: ReminderSchedule = {

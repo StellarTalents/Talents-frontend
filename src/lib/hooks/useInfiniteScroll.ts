@@ -130,7 +130,6 @@ export function useInfiniteScroll({
   // Re-create the observer when hasMore, rootMargin, or the debounced trigger
   // changes. `loading` is intentionally omitted — the isFetchingRef covers
   // that concern without forcing an observer teardown on every fetch cycle.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hasMore, rootMargin, triggerLoadMore]);
 
   return { sentinelRef };

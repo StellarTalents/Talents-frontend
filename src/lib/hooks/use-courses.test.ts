@@ -1,89 +1,62 @@
 // @vitest-environment jsdom
-import { act, renderHook } from '@testing-library/react';
+import { createElement, type PropsWithChildren } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { useCourses } from './use-courses';
+import { useCourseCategories, useCourses, usePendingCourses } from './use-courses';
 
-describe('useCourses', () => {
-  beforeEach(() => {
-    vi.restoreAllMocks();
+const api = vi.hoisted(() => ({ list: vi.fn(), getCategories: vi.fn(), getPending: vi.fn() }));
+vi.mock('@/lib/api/services', () => ({ coursesApi: api }));
+
+function createWrapper() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const Wrapper = ({ children }: PropsWithChildren) =>
+    createElement(QueryClientProvider, { client }, children);
+  return Wrapper;
+}
+
+describe('useCourses queries', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it('fetches the course list and its initial loading state', async () => {
+    api.list.mockResolvedValueOnce({ data: [{ id: 'course-1', title: 'React' }] });
+    const wrapper = createWrapper();
+    const { result } = renderHook(() => useCourses(), { wrapper });
+    expect(result.current.isLoading).toBe(true);
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(result.current.data).toEqual({ data: [{ id: 'course-1', title: 'React' }] });
   });
 
-  it('starts with an empty course list and no error', () => {
-    const { result } = renderHook(() => useCourses());
-
-    expect(result.current.courses).toEqual([]);
-    expect(result.current.error).toBeNull();
+  it('passes list filters to the API', async () => {
+    api.list.mockResolvedValueOnce({ data: [] });
+    const wrapper = createWrapper();
+    const filters = { category: 'Design', level: 'BEGINNER', page: 2 };
+    const { result } = renderHook(() => useCourses(filters), { wrapper });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(api.list).toHaveBeenCalledWith(filters);
   });
 
-  it('adds a course when addCourse is called', () => {
-    const { result } = renderHook(() => useCourses());
-
-    act(() => {
-      result.current.addCourse({
-        id: 'course-1',
-        title: 'Intro to Soroban',
-        description: 'Learn the basics',
-        price: 100,
-      });
-    });
-
-    expect(result.current.courses).toHaveLength(1);
-    expect(result.current.courses[0].id).toBe('course-1');
-    expect(result.current.error).toBeNull();
+  it('exposes an API failure from the course list query', async () => {
+    api.list.mockRejectedValueOnce(new Error('Course service unavailable'));
+    const wrapper = createWrapper();
+    const { result } = renderHook(() => useCourses(), { wrapper });
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(result.current.error).toMatchObject({ message: 'Course service unavailable' });
   });
 
-  it('removes a course when removeCourse is called', () => {
-    const { result } = renderHook(() => useCourses());
-
-    act(() => {
-      result.current.addCourse({
-        id: 'course-1',
-        title: 'Intro to Soroban',
-        description: 'Learn the basics',
-        price: 100,
-      });
-    });
-
-    act(() => {
-      result.current.removeCourse('course-1');
-    });
-
-    expect(result.current.courses).toEqual([]);
+  it('loads the course categories', async () => {
+    api.getCategories.mockResolvedValueOnce(['Design', 'Development']);
+    const wrapper = createWrapper();
+    const { result } = renderHook(() => useCourseCategories(), { wrapper });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(result.current.data).toEqual(['Design', 'Development']);
   });
 
-  it('resets state back to the initial value', () => {
-    const { result } = renderHook(() => useCourses());
-
-    act(() => {
-      result.current.addCourse({
-        id: 'course-1',
-        title: 'Intro to Soroban',
-        description: 'Learn the basics',
-        price: 100,
-      });
-    });
-
-    act(() => {
-      result.current.reset();
-    });
-
-    expect(result.current.courses).toEqual([]);
-    expect(result.current.error).toBeNull();
-  });
-
-  it('ignores empty input without throwing', () => {
-    const { result } = renderHook(() => useCourses());
-
-    act(() => {
-      result.current.addCourse({
-        id: '',
-        title: '',
-        description: '',
-        price: 0,
-      });
-    });
-
-    expect(result.current.courses).toEqual([]);
-    expect(result.current.error).not.toBeNull();
+  it('loads pending courses for the admin queue', async () => {
+    api.getPending.mockResolvedValueOnce([{ id: 'pending-1' }]);
+    const wrapper = createWrapper();
+    const { result } = renderHook(() => usePendingCourses(), { wrapper });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(result.current.data).toEqual([{ id: 'pending-1' }]);
   });
 });

@@ -1,95 +1,59 @@
-import { render, screen, fireEvent } from '@testing-library/react';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { ContinueLearningBanner } from './ContinueLearningBanner';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import ContinueLearningBanner from './ContinueLearningBanner';
 
-// Mock next/link so anchors render as plain <a> elements in jsdom
-vi.mock('next/link', () => ({
-  default: function MockLink({ href, children, ...rest }: any) {
-    return (
-      <a href={typeof href === 'string' ? href : href?.pathname} {...rest}>
-        {children}
-      </a>
-    );
-  },
+const mocks = vi.hoisted(() => ({
+  auth: { isConnected: true },
+  enrollments: null as any,
+  recentlyViewed: [] as any[],
 }));
 
-// Mock next/image
-vi.mock('next/image', () => ({
-  default: function MockImage({ src, alt, className }: any) {
-    return <img src={src} alt={alt} className={className} />;
-  },
+vi.mock('@/lib/hooks/use-auth-store', () => ({
+  useAuthStore: (selector: (state: typeof mocks.auth) => unknown) => selector(mocks.auth),
 }));
-
-// Mock the lib/utils module
-vi.mock('@/lib/utils', () => ({
-  cn: (...args: string[]) => args.filter(Boolean).join(' '),
+vi.mock('@/lib/hooks/use-enrollments', () => ({
+  useMyEnrollments: () => ({ data: mocks.enrollments }),
 }));
-
-const mockCourse = {
-  id: 'course-123',
-  title: 'Advanced React Patterns',
-  thumbnailUrl: 'https://example.com/thumbnail.jpg',
-  totalLessons: 24,
-  completedLessons: 6,
-};
+vi.mock('@/lib/recently-viewed', () => ({
+  getRecentlyViewed: () => mocks.recentlyViewed,
+}));
 
 describe('ContinueLearningBanner', () => {
   beforeEach(() => {
-    vi.clearAllMocks();
+    mocks.auth.isConnected = true;
+    mocks.enrollments = {
+      data: [{
+        courseId: 'course-1',
+        progressPercent: 25,
+        course: { id: 'course-1', title: 'Intro to Testing', thumbnailUrl: '/course.jpg' },
+      }],
+    };
+    mocks.recentlyViewed = [{ courseId: 'course-1' }];
   });
 
-  describe('Empty state', () => {
-    it('renders nothing when no course is provided', () => {
-      const { container } = render(<ContinueLearningBanner course={null} />);
-      expect(container).toBeEmptyDOMElement();
-    });
-
-    it('renders nothing when course is undefined', () => {
-      const { container } = render(<ContinueLearningBanner course={undefined} />);
-      expect(container).toBeEmptyDOMElement();
-    });
+  it('renders the most recently viewed course that is in progress', async () => {
+    render(<ContinueLearningBanner />);
+    expect(await screen.findByText('Intro to Testing')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Continue' })).toHaveAttribute('href', '/courses/course-1');
+    expect(screen.getByText('25%')).toBeInTheDocument();
   });
 
-  describe('Loading state', () => {
-    it('renders a loading placeholder when loading is true', () => {
-      render(<ContinueLearningBanner course={mockCourse} loading={true} />);
-      expect(screen.getByRole('status')).toBeInTheDocument();
-    });
-
-    it('does not render the course title while loading', () => {
-      render(<ContinueLearningBanner course={mockCourse} loading={true} />);
-      expect(screen.queryByText(mockCourse.title)).not.toBeInTheDocument();
-    });
+  it('renders nothing for a disconnected learner', () => {
+    mocks.auth.isConnected = false;
+    const { container } = render(<ContinueLearningBanner />);
+    expect(container).toBeEmptyDOMElement();
   });
 
-  describe('Populated state', () => {
-    it('renders the course title', () => {
-      render(<ContinueLearningBanner course={mockCourse} />);
-      expect(screen.getByText(mockCourse.title)).toBeInTheDocument();
-    });
+  it('renders nothing without a recently viewed in-progress course', async () => {
+    mocks.recentlyViewed = [];
+    const { container } = render(<ContinueLearningBanner />);
+    await waitFor(() => expect(container).toBeEmptyDOMElement());
+  });
 
-    it('renders the thumbnail image', () => {
-      render(<ContinueLearningBanner course={mockCourse} />);
-      const image = screen.getByAltText(`${mockCourse.title} thumbnail`);
-      expect(image).toHaveAttribute('src', mockCourse.thumbnailUrl);
-    });
-
-    it('renders a continue link pointing at the course', () => {
-      render(<ContinueLearningBanner course={mockCourse} />);
-      const link = screen.getByRole('link', { name: /continue/i });
-      expect(link).toHaveAttribute('href', `/dashboard/courses/${mockCourse.id}`);
-    });
-
-    it('shows progress based on completed lessons', () => {
-      render(<ContinueLearningBanner course={mockCourse} />);
-      expect(screen.getByText(/6\s*\/\s*24/i)).toBeInTheDocument();
-    });
-
-    it('invokes onContinue when the continue button is clicked', () => {
-      const onContinue = vi.fn();
-      render(<ContinueLearningBanner course={mockCourse} onContinue={onContinue} />);
-      fireEvent.click(screen.getByRole('button', { name: /continue/i }));
-      expect(onContinue).toHaveBeenCalledTimes(1);
-    });
+  it('allows the learner to dismiss the banner', async () => {
+    render(<ContinueLearningBanner />);
+    expect(await screen.findByText('Intro to Testing')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /dismiss continue learning banner/i }));
+    await waitFor(() => expect(screen.queryByText('Intro to Testing')).not.toBeInTheDocument());
   });
 });

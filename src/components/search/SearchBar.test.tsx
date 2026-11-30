@@ -1,102 +1,78 @@
-import { render, screen, fireEvent } from '@testing-library/react';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Course } from '@/types';
+import { useSearchStore } from '@/lib/hooks/use-search-store';
 import { SearchBar } from './SearchBar';
 
-// Mock next/navigation's useRouter — SearchBar may navigate on submit
-const mockPush = vi.fn();
+const { mockPush } = vi.hoisted(() => ({ mockPush: vi.fn() }));
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: mockPush }) }));
 
-vi.mock('next/navigation', () => ({
-  useRouter: () => ({
-    push: mockPush,
-    replace: vi.fn(),
-    prefetch: vi.fn(),
-    back: vi.fn(),
-    forward: vi.fn(),
-    refresh: vi.fn(),
-  }),
-}));
-
-// Mock the lib/utils module
-vi.mock('@/lib/utils', () => ({
-  cn: (...args: string[]) => args.filter(Boolean).join(' '),
-}));
+const courses = [{ id: 'course-1', title: 'React for Beginners', instructor: { name: 'Ari' } }] as unknown as Course[];
 
 describe('SearchBar', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-  });
-
-  describe('Rendering', () => {
-    it('renders a search input', () => {
-      render(<SearchBar />);
-      expect(screen.getByRole('searchbox')).toBeInTheDocument();
-    });
-
-    it('renders with a placeholder', () => {
-      render(<SearchBar placeholder="Search courses" />);
-      expect(screen.getByPlaceholderText(/search courses/i)).toBeInTheDocument();
-    });
-
-    it('renders the initial value when provided', () => {
-      render(<SearchBar defaultValue="react" />);
-      expect(screen.getByRole('searchbox')).toHaveValue('react');
+    useSearchStore.setState({
+      query: '', recentSearches: [], savedSearches: [],
+      selectedCategories: [], selectedLevels: [], selectedDurations: [],
+      sortBy: 'relevance', minRating: 0, priceRange: { min: 0, max: null },
     });
   });
 
-  describe('User Interaction', () => {
-    it('updates the input value as the user types', () => {
-      render(<SearchBar />);
-      const input = screen.getByRole('searchbox');
-      fireEvent.change(input, { target: { value: 'typescript' } });
-      expect(input).toHaveValue('typescript');
-    });
-
-    it('calls onChange when the user types', () => {
-      const handleChange = vi.fn();
-      render(<SearchBar onChange={handleChange} />);
-      fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'next' } });
-      expect(handleChange).toHaveBeenCalled();
-    });
-
-    it('calls onSubmit when the form is submitted', () => {
-      const handleSubmit = vi.fn();
-      render(<SearchBar onSubmit={handleSubmit} />);
-      const input = screen.getByRole('searchbox');
-      fireEvent.change(input, { target: { value: 'hooks' } });
-      fireEvent.submit(input.closest('form') as HTMLFormElement);
-      expect(handleSubmit).toHaveBeenCalled();
-    });
-
-    it('clears the input when the clear button is clicked', () => {
-      render(<SearchBar defaultValue="react" />);
-      const clearButton = screen.getByRole('button', { name: /clear/i });
-      fireEvent.click(clearButton);
-      expect(screen.getByRole('searchbox')).toHaveValue('');
-    });
+  it('renders a combobox with the configured placeholder', () => {
+    render(<SearchBar placeholder="Find a course" />);
+    expect(screen.getByRole('combobox')).toHaveAttribute('placeholder', 'Find a course');
   });
 
-  describe('States', () => {
-    it('shows a loading indicator when loading', () => {
-      render(<SearchBar loading />);
-      expect(screen.getByRole('status')).toBeInTheDocument();
-    });
+  it('updates the current query as the user types', () => {
+    render(<SearchBar />);
+    const input = screen.getByRole('combobox');
+    fireEvent.change(input, { target: { value: 'typescript' } });
+    expect(input).toHaveValue('typescript');
+    expect(useSearchStore.getState().query).toBe('typescript');
+  });
 
-    it('renders empty results message when no results', () => {
-      render(<SearchBar results={[]} />);
-      expect(screen.getByText(/no results/i)).toBeInTheDocument();
-    });
+  it('calls the search callback and navigates when submitted', () => {
+    const onSearch = vi.fn();
+    render(<SearchBar onSearch={onSearch} />);
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'hooks' } });
+    fireEvent.submit(screen.getByRole('combobox').closest('form')!);
+    expect(onSearch).toHaveBeenCalledWith('hooks');
+    expect(mockPush).toHaveBeenCalledWith('/search?q=hooks');
+  });
 
-    it('renders populated results', () => {
-      render(
-        <SearchBar
-          results={[
-            { id: '1', title: 'Intro to React' },
-            { id: '2', title: 'Advanced TypeScript' },
-          ]}
-        />
-      );
-      expect(screen.getByText('Intro to React')).toBeInTheDocument();
-      expect(screen.getByText('Advanced TypeScript')).toBeInTheDocument();
-    });
+  it('clears the query from the clear button', () => {
+    render(<SearchBar />);
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'react' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Clear search' }));
+    expect(screen.getByRole('combobox')).toHaveValue('');
+    expect(useSearchStore.getState().query).toBe('');
+  });
+
+  it('suggests and navigates to matching categories', () => {
+    render(<SearchBar />);
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'photo' } });
+    fireEvent.click(screen.getByRole('button', { name: /photography.*category/i }));
+    expect(mockPush).toHaveBeenCalledWith('/search?category=Photography');
+  });
+
+  it('suggests matching courses and navigates to the course page', () => {
+    render(<SearchBar courses={courses} />);
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'react' } });
+    fireEvent.click(screen.getByRole('button', { name: /react for beginners/i }));
+    expect(mockPush).toHaveBeenCalledWith('/dashboard/courses/course-1');
+  });
+
+  it('shows no-result feedback for a query with no suggestions', () => {
+    render(<SearchBar />);
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'not-a-category' } });
+    expect(screen.getByText(/no results for/i)).toBeInTheDocument();
+  });
+
+  it('shows trending categories when the search input is focused and empty', () => {
+    render(<SearchBar />);
+    fireEvent.focus(screen.getByRole('combobox'));
+    expect(screen.getByText('Trending')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Tailoring' })).toBeInTheDocument();
   });
 });

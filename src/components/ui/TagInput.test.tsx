@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { act, render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { TagInput } from './TagInput';
 
 vi.mock('@/lib/api/services', () => ({
@@ -53,7 +53,7 @@ describe('TagInput', () => {
     const onChange = vi.fn();
     render(<TagInput value={[]} onChange={onChange} />);
 
-    const input = screen.getByRole('textbox');
+    const input = screen.getByRole('combobox');
     fireEvent.change(input, { target: { value: 'GraphQL' } });
     fireEvent.keyDown(input, { key: 'Enter' });
 
@@ -64,7 +64,7 @@ describe('TagInput', () => {
     const onChange = vi.fn();
     render(<TagInput value={['React']} onChange={onChange} />);
 
-    const input = screen.getByRole('textbox');
+    const input = screen.getByRole('combobox');
     fireEvent.change(input, { target: { value: 'React' } });
     fireEvent.keyDown(input, { key: 'Enter' });
 
@@ -84,7 +84,7 @@ describe('TagInput', () => {
     const onChange = vi.fn();
     render(<TagInput value={['React', 'Vue']} onChange={onChange} />);
 
-    fireEvent.keyDown(screen.getByRole('textbox'), { key: 'Backspace' });
+    fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Backspace' });
 
     expect(onChange).toHaveBeenCalledWith(['React']);
   });
@@ -95,7 +95,7 @@ describe('TagInput', () => {
     expect(
       screen.queryByRole('button', { name: 'Remove tag React' }),
     ).not.toBeInTheDocument();
-    expect(screen.getByRole('textbox')).toBeDisabled();
+    expect(screen.getByRole('combobox')).toBeDisabled();
   });
 
   it('shows the max-tags message when the limit is reached', () => {
@@ -113,15 +113,14 @@ describe('TagInput', () => {
 
     render(<TagInput value={[]} onChange={vi.fn()} />);
 
-    fireEvent.change(screen.getByRole('textbox'), {
+    fireEvent.change(screen.getByRole('combobox'), {
       target: { value: 'Ja' },
     });
 
-    vi.advanceTimersByTime(300);
-
-    await waitFor(() => {
-      expect(screen.getByText('JavaScript')).toBeInTheDocument();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(300);
     });
+    expect(screen.getByText('JavaScript')).toBeInTheDocument();
     expect(screen.getByText('Java')).toBeInTheDocument();
     expect(searchMock).toHaveBeenCalledWith('Ja');
   });

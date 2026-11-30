@@ -35,7 +35,7 @@ export default function ReferralDashboard({
 }: Props) {
   const [copied, setCopied] = useState(false);
 
-  const referralLink = `https://sorobanlard.com/ref/${referralCode}`;
+  const referralLink = `https://stellartalents.com/ref/${referralCode}`;
 
   const copyLink = async () => {
     try {

@@ -168,7 +168,7 @@ describe('PaymentMethodsPage', () => {
     fireEvent.change(within(dialog).getByTestId('card-element'), { target: { value: 'complete' } });
     fireEvent.click(within(dialog).getByRole('button', { name: /save card/i }));
 
-    expect(await within(dialog).findByText(/cardholder name is required/i)).toBeInTheDocument();
+    expect(await within(dialog).findByText(/enter the name printed on your card/i)).toBeInTheDocument();
     expect(createPaymentMethod).not.toHaveBeenCalled();
     expect(api.add).not.toHaveBeenCalled();
   });
@@ -194,7 +194,7 @@ describe('PaymentMethodsPage', () => {
     fireEvent.change(within(dialog).getByTestId('card-element'), { target: { value: 'incomplete' } });
     fireEvent.click(within(dialog).getByRole('button', { name: /save card/i }));
 
-    expect(await within(dialog).findByText(/card details are incomplete/i)).toBeInTheDocument();
+    expect(await within(dialog).findByText(/enter your full card details/i)).toBeInTheDocument();
     expect(createPaymentMethod).not.toHaveBeenCalled();
     expect(api.add).not.toHaveBeenCalled();
   });
@@ -210,7 +210,7 @@ describe('PaymentMethodsPage', () => {
     fireEvent.change(within(dialog).getByTestId('card-element'), { target: { value: 'complete' } });
     fireEvent.click(within(dialog).getByRole('button', { name: /save card/i }));
 
-    expect(await within(dialog).findByText(/your card was declined/i)).toBeInTheDocument();
+    expect(await within(dialog).findByText(/couldn't process your payment/i)).toBeInTheDocument();
     expect(api.add).not.toHaveBeenCalled();
   });
 

@@ -168,7 +168,7 @@ export function FileUpload({
       xhr.open('POST', uploadUrl);
 
       if (typeof window !== 'undefined') {
-        const token = localStorage.getItem('sorobanlard_token');
+        const token = localStorage.getItem('stellartalents_token');
         if (token) xhr.setRequestHeader('Authorization', `Bearer ${token}`);
       }
 
@@ -391,18 +391,18 @@ export function FileUpload({
         onDrop={handleDrop}
         className={cn(
           'flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-6 py-10 text-center cursor-pointer transition-colors duration-150',
-          'focus:outline-none focus-visible:ring-2 focus-visible:ring-sorobanlard-primary focus-visible:ring-offset-2',
+          'focus:outline-none focus-visible:ring-2 focus-visible:ring-stellartalents-primary focus-visible:ring-offset-2',
           dragActive
-            ? 'border-sorobanlard-primary bg-sorobanlard-lilac'
-            : 'border-ink-200 bg-ink-50 hover:border-sorobanlard-primary/60 hover:bg-sorobanlard-lilac/40',
+            ? 'border-stellartalents-primary bg-stellartalents-lilac'
+            : 'border-ink-200 bg-ink-50 hover:border-stellartalents-primary/60 hover:bg-stellartalents-lilac/40',
         )}
       >
         <UploadCloud
-          className={cn('w-8 h-8', dragActive ? 'text-sorobanlard-primary' : 'text-ink-400')}
+          className={cn('w-8 h-8', dragActive ? 'text-stellartalents-primary' : 'text-ink-400')}
           aria-hidden="true"
         />
         <p className="text-sm font-medium text-ink-700">
-          <span className="text-sorobanlard-primary font-semibold">Click to upload</span> or drag
+          <span className="text-stellartalents-primary font-semibold">Click to upload</span> or drag
           and drop
         </p>
         <p className="text-xs text-ink-400">
@@ -445,7 +445,7 @@ export function FileUpload({
               {/* Thumbnail / file icon / video preview */}
               {item.previewUrl ? (
                 <div className="relative w-11 h-11 rounded-lg overflow-hidden shrink-0 border border-ink-100">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  { }
                   <img
                     src={item.previewUrl}
                     alt=""
@@ -493,7 +493,7 @@ export function FileUpload({
                     aria-label={`Upload progress: ${item.progress}%`}
                   >
                     <div
-                      className="h-full rounded-full transition-all duration-200 bg-sorobanlard-primary"
+                      className="h-full rounded-full transition-all duration-200 bg-stellartalents-primary"
                       style={{ width: `${item.progress}%` }}
                     />
                   </div>

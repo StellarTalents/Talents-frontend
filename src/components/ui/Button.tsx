@@ -18,11 +18,11 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const variantStyles: Record<ButtonVariant, string> = {
-  primary: 'bg-sorobanlard-primary text-white hover:bg-sorobanlard-mid active:bg-sorobanlard-deep disabled:bg-ink-100 disabled:text-ink-400',
-  secondary: 'bg-sorobanlard-lilac text-sorobanlard-deep hover:bg-saffron-100 active:bg-saffron-200 disabled:bg-ink-100 disabled:text-ink-400',
+  primary: 'bg-stellartalents-primary text-white hover:bg-stellartalents-mid active:bg-stellartalents-deep disabled:bg-ink-100 disabled:text-ink-400',
+  secondary: 'bg-stellartalents-lilac text-stellartalents-deep hover:bg-saffron-100 active:bg-saffron-200 disabled:bg-ink-100 disabled:text-ink-400',
   tertiary: 'border border-ink-200 text-ink-900 hover:bg-ink-50 active:bg-ink-100 disabled:border-ink-100 disabled:text-ink-400',
   danger: 'bg-rose-600 text-white hover:bg-rose-700 active:bg-rose-800 disabled:bg-ink-100 disabled:text-ink-400',
-  ghost: 'text-sorobanlard-primary hover:bg-sorobanlard-lilac active:bg-saffron-100 disabled:text-ink-400',
+  ghost: 'text-stellartalents-primary hover:bg-stellartalents-lilac active:bg-saffron-100 disabled:text-ink-400',
 };
 
 const sizeStyles: Record<ButtonSize, string> = {
@@ -55,7 +55,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         ref={ref}
         disabled={isDisabled}
         className={cn(
-          'inline-flex items-center justify-center gap-2 font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-sorobanlard-primary disabled:cursor-not-allowed',
+          'inline-flex items-center justify-center gap-2 font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-stellartalents-primary disabled:cursor-not-allowed',
           variantStyles[variant],
           sizeStyles[size],
           fullWidth && 'w-full',

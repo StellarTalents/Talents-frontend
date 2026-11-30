@@ -202,8 +202,8 @@ function Step1({
         </div>
       </div>
 
-      <div>
-        <label className="label">Level</label>
+      <fieldset>
+        <legend className="label">Level</legend>
         <div className="flex gap-3 flex-wrap">
           {LEVELS.map((lv) => (
             <button
@@ -221,7 +221,7 @@ function Step1({
             </button>
           ))}
         </div>
-      </div>
+      </fieldset>
     </div>
   );
 }
@@ -498,13 +498,11 @@ function UploadDropzone({
   previewUrl: string; uploading?: boolean;
   onFile: (f: File) => void;
 }) {
-  const inputRef = useRef<HTMLInputElement>(null);
   const isVideo  = accept.includes('video');
   return (
     <div>
-      <label className="label">{label}</label>
-      <div
-        onClick={() => inputRef.current?.click()}
+      <label
+        htmlFor={id}
         onDragOver={(e) => e.preventDefault()}
         onDrop={(e) => {
           e.preventDefault();
@@ -518,8 +516,9 @@ function UploadDropzone({
             : 'border-ink-200 hover:border-saffron-300 hover:bg-saffron-50',
         )}
       >
+        <span className="label">{label}</span>
         <input
-          ref={inputRef} id={id} type="file" accept={accept}
+          id={id} type="file" accept={accept}
           className="sr-only"
           onChange={(e) => { const f = e.target.files?.[0]; if (f) onFile(f); }}
         />
@@ -549,7 +548,7 @@ function UploadDropzone({
             <p className="text-xs text-ink-300 mt-1">or drag & drop here</p>
           </>
         )}
-      </div>
+      </label>
     </div>
   );
 }
@@ -619,8 +618,8 @@ function Step4({
   return (
     <div className="space-y-5">
       {/* Free vs Paid */}
-      <div>
-        <label className="label">Pricing type</label>
+      <fieldset>
+        <legend className="label">Pricing type</legend>
         <div className="grid grid-cols-2 gap-3">
           {(['free', 'paid'] as const).map((type) => (
             <button
@@ -643,7 +642,7 @@ function Step4({
             </button>
           ))}
         </div>
-      </div>
+      </fieldset>
 
       {data.pricingType === 'paid' && (
         <>
@@ -784,7 +783,7 @@ function Step5({
           🎉 Ready to publish?
         </p>
         <p className="text-xs text-saffron-600 mt-1">
-          Clicking "Submit for review" will register your course on-chain and send it to the StellarTalents team. Approval usually takes 24–48 hours.
+          Clicking &quot;Submit for review&quot; will register your course on-chain and send it to the StellarTalents team. Approval usually takes 24–48 hours.
         </p>
       </div>
     </div>
@@ -844,7 +843,7 @@ export default function NewCoursePage() {
     setDraftSaving(true);
     try {
       // Persist to localStorage as draft (real save would hit API)
-      localStorage.setItem('sorobanlard_course_draft', JSON.stringify({ step, data }));
+      localStorage.setItem('stellartalents_course_draft', JSON.stringify({ step, data }));
       setSaved(step);
     } finally {
       setDraftSaving(false);
@@ -899,11 +898,11 @@ export default function NewCoursePage() {
       for (let si = 0; si < data.sections.length; si++) {
         const sec = data.sections[si];
         if (!sec.title && sec.lessons.length === 0) continue;
-        const module = await lessonsApi.createModule(courseId, sec.title || `Section ${si + 1}`, si + 1);
+        const createdModule = await lessonsApi.createModule(courseId, sec.title || `Section ${si + 1}`, si + 1);
         for (let li = 0; li < sec.lessons.length; li++) {
           const lesson = sec.lessons[li];
           await lessonsApi.createLesson({
-            moduleId: module.id,
+            moduleId: createdModule.id,
             title:    lesson.title || `Lesson ${li + 1}`,
             type:     lesson.type,
             position: li + 1,
@@ -916,7 +915,7 @@ export default function NewCoursePage() {
       setTxStep('Submitting for review…');
       await coursesApi.submitForReview(courseId);
 
-      localStorage.removeItem('sorobanlard_course_draft');
+      localStorage.removeItem('stellartalents_course_draft');
       router.push('/dashboard/instructor');
     } catch (err: any) {
       // When the Stellar registration step is wired in, its failures reach

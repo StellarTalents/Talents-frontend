@@ -34,11 +34,11 @@ describe('classifyFreighterError — submission_failed', () => {
     expect(c.message).toMatch(/rejected by the network/i);
   });
 
-  it('maps op_underfunded (insufficient XLM) to submission_failed', () => {
+  it('classifies op_underfunded (insufficient XLM) as an insufficient balance', () => {
     const c = classifyFreighterError({
       message: 'operation failed: op_underfunded',
     });
-    expect(c.kind).toBe('submission_failed');
+    expect(c.kind).toBe('insufficient_balance');
     expect(c.action).toMatch(/top up XLM/i);
   });
 

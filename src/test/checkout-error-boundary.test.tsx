@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CheckoutErrorBoundary } from '@/components/cart/CheckoutErrorBoundary';
 
 function CrashingCheckout({ crash }: { crash: boolean }) {
@@ -18,8 +18,14 @@ function CheckoutHarness() {
 }
 
 describe('CheckoutErrorBoundary', () => {
-  it('shows recovery actions and restarts checkout at step one', () => {
-    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it('shows recovery actions and restarts checkout after the retry delay', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
     render(<CheckoutHarness />);
 
     expect(screen.getByRole('alert')).toHaveTextContent('Your cart is safe');
@@ -29,9 +35,12 @@ describe('CheckoutErrorBoundary', () => {
     );
 
     fireEvent.click(screen.getByRole('button', { name: /try again/i }));
+    expect(screen.getByRole('button', { name: 'Retrying in 1s' })).toBeInTheDocument();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1000);
+    });
 
     expect(screen.getByText('Checkout step 1')).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-    consoleError.mockRestore();
   });
 });

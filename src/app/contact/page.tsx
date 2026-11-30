@@ -262,10 +262,10 @@ export default function ContactPage() {
                 Send us an email directly or use the form above.
               </p>
               <Link
-                href="mailto:support@sorobanlard.app"
+                href="mailto:support@stellartalents.app"
                 className="mt-4 inline-block text-sm font-semibold text-[#7F77DD] hover:underline"
               >
-                support@sorobanlard.app
+                support@stellartalents.app
               </Link>
             </div>
 

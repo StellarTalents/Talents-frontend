@@ -66,7 +66,7 @@ describe('buildMetadata', () => {
 });
 
 describe('buildPaginatedMetadata', () => {
-  it('keeps page one canonical and adds previous/next navigation for middle pages', () => {
+  it('keeps page one canonical for middle pages', () => {
     expect(buildPaginatedMetadata({
       basePath: '/courses', currentPage: 2, totalPages: 4,
       title: 'Courses', description: 'All courses',
@@ -75,18 +75,14 @@ describe('buildPaginatedMetadata', () => {
       alternates: { canonical: `${siteUrl}/courses` },
       openGraph: { url: `${siteUrl}/courses`, title: `Courses | ${siteConfig.name}` },
       twitter: { title: `Courses | ${siteConfig.name}` },
-      other: [
-        { rel: 'prev', href: `${siteUrl}/courses` },
-        { rel: 'next', href: `${siteUrl}/courses?page=3` },
-      ],
     });
   });
 
   it('handles first, last and single-page boundaries', () => {
     expect(buildPaginatedMetadata({ basePath: '/courses', currentPage: 1, totalPages: 3 }))
-      .toHaveProperty('other', [{ rel: 'next', href: `${siteUrl}/courses?page=2` }]);
+      .toHaveProperty('alternates.canonical', `${siteUrl}/courses`);
     expect(buildPaginatedMetadata({ basePath: '/courses', currentPage: 3, totalPages: 3 }))
-      .toHaveProperty('other', [{ rel: 'prev', href: `${siteUrl}/courses?page=2` }]);
+      .toHaveProperty('alternates.canonical', `${siteUrl}/courses`);
     const singlePage = buildPaginatedMetadata({ basePath: '/courses', currentPage: 1, totalPages: 1 });
     expect(singlePage).not.toHaveProperty('other');
     expect(singlePage).toMatchObject({

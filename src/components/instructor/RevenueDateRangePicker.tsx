@@ -92,7 +92,7 @@ export function RevenueDateRangePicker({ value, onChange }: RevenueDateRangePick
           className={cn(
             'px-3 py-1.5 text-xs font-medium rounded-lg transition-colors',
             value.preset === preset.value
-              ? 'bg-sorobanlard-primary text-white'
+              ? 'bg-stellartalents-primary text-white'
               : 'bg-ink-100 text-ink-700 hover:bg-ink-200',
           )}
         >
@@ -108,7 +108,7 @@ export function RevenueDateRangePicker({ value, onChange }: RevenueDateRangePick
           className={cn(
             'flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors',
             value.preset === 'custom'
-              ? 'bg-sorobanlard-primary text-white'
+              ? 'bg-stellartalents-primary text-white'
               : 'bg-ink-100 text-ink-700 hover:bg-ink-200',
           )}
         >
@@ -130,7 +130,7 @@ export function RevenueDateRangePicker({ value, onChange }: RevenueDateRangePick
                 value={draftFrom}
                 max={draftTo || today}
                 onChange={(e) => setDraftFrom(e.target.value)}
-                className="w-full text-sm border border-ink-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sorobanlard-primary"
+                className="w-full text-sm border border-ink-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-stellartalents-primary"
               />
             </label>
             <label className="block">
@@ -141,7 +141,7 @@ export function RevenueDateRangePicker({ value, onChange }: RevenueDateRangePick
                 min={draftFrom}
                 max={today}
                 onChange={(e) => setDraftTo(e.target.value)}
-                className="w-full text-sm border border-ink-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sorobanlard-primary"
+                className="w-full text-sm border border-ink-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-stellartalents-primary"
               />
             </label>
             {draftFrom && draftTo && draftFrom > draftTo && (
@@ -157,7 +157,7 @@ export function RevenueDateRangePicker({ value, onChange }: RevenueDateRangePick
               <button
                 onClick={applyCustom}
                 disabled={draftInvalid}
-                className="px-3 py-1.5 text-xs font-medium rounded-lg bg-sorobanlard-primary text-white disabled:opacity-40 disabled:cursor-not-allowed"
+                className="px-3 py-1.5 text-xs font-medium rounded-lg bg-stellartalents-primary text-white disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 Apply
               </button>

@@ -50,7 +50,7 @@ describe("ReferralDashboard", () => {
 
     expect(screen.getByText("Refer & Earn")).toBeInTheDocument();
     expect(
-      screen.getByText("https://sorobanlard.com/ref/ABC123"),
+      screen.getByText("https://stellartalents.com/ref/ABC123"),
     ).toBeInTheDocument();
     expect(screen.getByText("12")).toBeInTheDocument();
     expect(screen.getByText("5")).toBeInTheDocument();
@@ -102,7 +102,7 @@ describe("ReferralDashboard", () => {
 
     await waitFor(() => {
       expect(writeText).toHaveBeenCalledWith(
-        "https://sorobanlard.com/ref/ABC123",
+        "https://stellartalents.com/ref/ABC123",
       );
     });
     expect(

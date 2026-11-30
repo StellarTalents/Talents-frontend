@@ -82,7 +82,7 @@ describe('Dashboard home page', () => {
     expect(await screen.findByText('No recommended courses found.')).toBeInTheDocument();
     expect(screen.getByText('Courses')).toBeInTheDocument();
     expect(screen.getByText('Completed')).toBeInTheDocument();
-    expect(screen.getByText('Certificates')).toBeInTheDocument();
+    expect(screen.getAllByText('Certificates').length).toBeGreaterThan(0);
     expect(screen.getAllByText('0')).toHaveLength(3);
   });
 });

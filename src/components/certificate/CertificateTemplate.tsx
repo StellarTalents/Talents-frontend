@@ -18,10 +18,10 @@ interface CertificateProps {
 
 const CertificateLogo = ({ className }: { className?: string }) => (
   <div className={cn("flex items-center gap-2", className)}>
-    <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-sorobanlard-deep text-saffron-400">
+    <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-stellartalents-deep text-saffron-400">
       <Award size={32} />
     </div>
-    <span className="text-3xl font-display font-bold text-sorobanlard-deep tracking-tight">
+    <span className="text-3xl font-display font-bold text-stellartalents-deep tracking-tight">
       StellarTalents
     </span>
   </div>
@@ -45,9 +45,9 @@ export function PrintCertificate({
       style={{ boxSizing: 'border-box' }}
     >
       {/* Outer Border */}
-      <div className="absolute inset-4 border-2 border-sorobanlard-deep/20 rounded-xl" />
+      <div className="absolute inset-4 border-2 border-stellartalents-deep/20 rounded-xl" />
       {/* Inner Decorative Border */}
-      <div className="absolute inset-6 border-[8px] border-sorobanlard-deep rounded-lg" />
+      <div className="absolute inset-6 border-[8px] border-stellartalents-deep rounded-lg" />
       
       {/* Corner Accents */}
       <div className="absolute top-4 left-4 w-16 h-16 border-t-4 border-l-4 border-saffron-400" />
@@ -60,7 +60,7 @@ export function PrintCertificate({
         <CertificateLogo className="mb-12 scale-125" />
 
         <div className="space-y-6 mb-12">
-          <h1 className="text-6xl font-display font-bold text-sorobanlard-deep tracking-wide uppercase">
+          <h1 className="text-6xl font-display font-bold text-stellartalents-deep tracking-wide uppercase">
             Certificate of Completion
           </h1>
           <p className="text-xl text-ink-500 font-sans tracking-widest uppercase">
@@ -69,7 +69,7 @@ export function PrintCertificate({
         </div>
 
         <div className="mb-12 border-b-2 border-saffron-400 px-16 pb-4">
-          <h2 className="text-7xl font-display font-bold text-sorobanlard-deep italic">
+          <h2 className="text-7xl font-display font-bold text-stellartalents-deep italic">
             {studentName}
           </h2>
         </div>
@@ -78,7 +78,7 @@ export function PrintCertificate({
           <p className="text-xl text-ink-700 font-sans">
             for successfully completing the rigorous requirements and mastering the skills in
           </p>
-          <h3 className="text-4xl font-display font-bold text-sorobanlard-mid">
+          <h3 className="text-4xl font-display font-bold text-stellartalents-mid">
             {courseTitle}
           </h3>
         </div>
@@ -88,7 +88,7 @@ export function PrintCertificate({
           {/* Date & ID */}
           <div className="flex flex-col items-start gap-4">
             <div className="text-left">
-              <p className="text-lg font-bold text-sorobanlard-deep">{completionDate}</p>
+              <p className="text-lg font-bold text-stellartalents-deep">{completionDate}</p>
               <div className="h-0.5 w-32 bg-ink-200 mt-1 mb-1" />
               <p className="text-sm text-ink-500 uppercase tracking-wider">Date</p>
             </div>
@@ -98,7 +98,7 @@ export function PrintCertificate({
           {/* Verification Badge / QR Code */}
           <div className="flex flex-col items-center justify-center">
             <div className="bg-white p-2 rounded-xl shadow-sm border border-ink-100 flex flex-col items-center gap-1">
-              <QrCode size={64} className="text-sorobanlard-deep" />
+              <QrCode size={64} className="text-stellartalents-deep" />
               <span className="text-[10px] text-ink-500 uppercase tracking-widest">Verify</span>
             </div>
           </div>
@@ -106,7 +106,7 @@ export function PrintCertificate({
           {/* Signature */}
           <div className="flex flex-col items-end">
             <div className="text-right">
-              <p className="text-2xl font-display italic text-sorobanlard-deep pr-4">{instructorName}</p>
+              <p className="text-2xl font-display italic text-stellartalents-deep pr-4">{instructorName}</p>
               <div className="h-0.5 w-64 bg-ink-200 mt-1 mb-1" />
               <p className="text-sm text-ink-500 uppercase tracking-wider">Lead Instructor</p>
             </div>
@@ -116,7 +116,7 @@ export function PrintCertificate({
 
       {/* Decorative Background Elements */}
       <div className="absolute top-[-10%] right-[-5%] w-[400px] h-[400px] bg-saffron-100/50 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-[-10%] left-[-5%] w-[400px] h-[400px] bg-sorobanlard-lilac/50 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute bottom-[-10%] left-[-5%] w-[400px] h-[400px] bg-stellartalents-lilac/50 rounded-full blur-3xl pointer-events-none" />
     </div>
   );
 }
@@ -139,7 +139,7 @@ export function DigitalCertificate({
       style={{ boxSizing: 'border-box' }}
     >
       {/* Side Decorative Panel */}
-      <div className="absolute left-0 top-0 bottom-0 w-8 bg-sorobanlard-deep" />
+      <div className="absolute left-0 top-0 bottom-0 w-8 bg-stellartalents-deep" />
       <div className="absolute left-8 top-0 bottom-0 w-2 bg-saffron-400" />
 
       {/* Content Container */}
@@ -148,21 +148,21 @@ export function DigitalCertificate({
           <CertificateLogo className="scale-150 origin-top-left" />
           <div className="flex flex-col items-end text-right">
             <div className="bg-white p-3 rounded-2xl shadow-sm border border-ink-100 flex flex-col items-center gap-2">
-              <QrCode size={80} className="text-sorobanlard-deep" />
+              <QrCode size={80} className="text-stellartalents-deep" />
               <span className="text-xs text-ink-500 font-mono">Verify Authenticity</span>
             </div>
           </div>
         </div>
 
         <div className="space-y-4 mb-16">
-          <h1 className="text-7xl font-display font-bold text-sorobanlard-deep tracking-tight">
+          <h1 className="text-7xl font-display font-bold text-stellartalents-deep tracking-tight">
             Certificate of<br />Completion
           </h1>
         </div>
 
         <div className="space-y-2 mb-8">
           <p className="text-2xl text-ink-500 font-sans">Presented to</p>
-          <h2 className="text-8xl font-display font-bold text-sorobanlard-deep leading-none">
+          <h2 className="text-8xl font-display font-bold text-stellartalents-deep leading-none">
             {studentName}
           </h2>
         </div>
@@ -170,7 +170,7 @@ export function DigitalCertificate({
         <div className="space-y-4 mb-20 max-w-3xl">
           <p className="text-2xl text-ink-700 font-sans leading-relaxed">
             For successfully mastering the curriculum and demonstrating practical proficiency in
-            <strong className="block text-4xl text-sorobanlard-mid mt-2">{courseTitle}</strong>
+            <strong className="block text-4xl text-stellartalents-mid mt-2">{courseTitle}</strong>
           </p>
         </div>
 
@@ -178,14 +178,14 @@ export function DigitalCertificate({
         <div className="flex items-end gap-24 mt-auto">
           {/* Date */}
           <div className="flex flex-col items-start gap-2">
-            <p className="text-xl font-bold text-sorobanlard-deep">{completionDate}</p>
+            <p className="text-xl font-bold text-stellartalents-deep">{completionDate}</p>
             <div className="h-1 w-16 bg-saffron-400" />
             <p className="text-base text-ink-500 uppercase tracking-wider">Date</p>
           </div>
 
           {/* Signature */}
           <div className="flex flex-col items-start gap-2">
-            <p className="text-3xl font-display italic text-sorobanlard-deep">{instructorName}</p>
+            <p className="text-3xl font-display italic text-stellartalents-deep">{instructorName}</p>
             <div className="h-1 w-48 bg-saffron-400" />
             <p className="text-base text-ink-500 uppercase tracking-wider">Lead Instructor</p>
           </div>
@@ -199,7 +199,7 @@ export function DigitalCertificate({
       </div>
 
       {/* Modern Background Accents */}
-      <div className="absolute right-0 bottom-0 w-[600px] h-[600px] bg-gradient-to-tl from-sorobanlard-lilac to-transparent opacity-50 rounded-tl-full pointer-events-none" />
+      <div className="absolute right-0 bottom-0 w-[600px] h-[600px] bg-gradient-to-tl from-stellartalents-lilac to-transparent opacity-50 rounded-tl-full pointer-events-none" />
       <div className="absolute right-[-100px] top-[-100px] w-[400px] h-[400px] bg-gradient-to-bl from-saffron-100 to-transparent opacity-50 rounded-full pointer-events-none" />
     </div>
   );
@@ -214,7 +214,7 @@ export function BadgeCertificate({
   return (
     <div
       className={cn(
-        "relative flex flex-col items-center justify-center bg-sorobanlard-deep overflow-hidden rounded-3xl shadow-xl",
+        "relative flex flex-col items-center justify-center bg-stellartalents-deep overflow-hidden rounded-3xl shadow-xl",
         "w-[400px] h-[400px] p-8 text-center", // Profile badge size
         className
       )}
@@ -226,7 +226,7 @@ export function BadgeCertificate({
       
       <div className="relative z-10 flex flex-col items-center">
         <div className="w-24 h-24 bg-saffron-400 rounded-full flex items-center justify-center mb-6 shadow-lg">
-          <Award size={48} className="text-sorobanlard-deep" />
+          <Award size={48} className="text-stellartalents-deep" />
         </div>
         
         <h3 className="text-saffron-400 font-sans text-sm tracking-widest uppercase mb-2">
@@ -239,7 +239,7 @@ export function BadgeCertificate({
         
         <div className="w-12 h-1 bg-saffron-400/50 mb-6 rounded-full" />
         
-        <p className="text-sorobanlard-lilac font-sans text-lg mb-2">
+        <p className="text-stellartalents-lilac font-sans text-lg mb-2">
           {studentName}
         </p>
         

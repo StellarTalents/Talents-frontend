@@ -121,7 +121,7 @@ export function Sidebar() {
               active
                 ? 'bg-saffron-50 text-saffron-700'
                 : 'text-ink-600 hover:bg-ink-50 hover:text-ink-900',
-            )} aria-label={collapsed ? label : undefined} title={collapsed ? label : undefined}>
+            )} aria-label={collapsed ? label : undefined} title={collapsed ? label : undefined} aria-current={active ? 'page' : undefined}>
               <Icon className={cn('h-4 w-4 flex-shrink-0', active ? 'text-saffron-600' : 'text-ink-400')} />
               {!collapsed && label}
               {!collapsed && showWishlistCount && wishlistCount > 0 && (

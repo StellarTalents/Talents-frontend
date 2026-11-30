@@ -5,7 +5,7 @@ import type { Metadata } from 'next';
  * so set NEXT_PUBLIC_SITE_URL per environment (preview deploys, staging) to stop
  * canonicals from pointing at production.
  */
-export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://sorobanlard.com').replace(/\/+$/, '');
+export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://stellartalents.com').replace(/\/+$/, '');
 
 export const siteConfig = {
   name: 'StellarTalents',
@@ -100,7 +100,8 @@ export function buildMetadata({
 /**
  * Builds pagination-aware metadata for paginated listing pages.
  * Pages 2+ have their canonical pointing to page 1 to avoid duplicate content penalties.
- * Also includes rel="prev" and rel="next" link tags for SEO.
+ * The canonical points every page in the series at the first page. Next.js's
+ * Metadata API does not support rel="prev" or rel="next" link elements.
  */
 export function buildPaginatedMetadata({
   title,

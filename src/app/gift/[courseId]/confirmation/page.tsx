@@ -48,7 +48,7 @@ function ConfirmationContent() {
     // Build a simple text-based gift card and trigger download
     const content = [
       '╔══════════════════════════════════════╗',
-      '║           🎁  SOROBANLARD GIFT           ║',
+      '║           🎁  STELLARTALENTS GIFT           ║',
       '╠══════════════════════════════════════╣',
       `║  To: ${recipient.padEnd(34)}║`,
       '║                                      ║',
@@ -58,7 +58,7 @@ function ConfirmationContent() {
       `║  ${claimUrl.slice(0, 38).padEnd(38)}║`,
       claimUrl.length > 38 ? `║  ${claimUrl.slice(38, 76).padEnd(38)}║` : null,
       '║                                      ║',
-      '║         sorobanlard.com                 ║',
+      '║         stellartalents.com                 ║',
       '╚══════════════════════════════════════╝',
     ]
       .filter(Boolean)
@@ -68,7 +68,7 @@ function ConfirmationContent() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'sorobanlard-gift-card.txt';
+    a.download = 'stellartalents-gift-card.txt';
     a.click();
     URL.revokeObjectURL(url);
   };

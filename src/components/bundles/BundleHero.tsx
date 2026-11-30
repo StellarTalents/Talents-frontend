@@ -34,7 +34,7 @@ export function BundleHero({
   }
 
   return (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-sorobanlard-deep via-[#3b3589] to-sorobanlard-primary text-white shadow-xl">
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-stellartalents-deep via-[#3b3589] to-stellartalents-primary text-white shadow-xl">
       {/* Decorative blobs */}
       <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/5 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-10 -left-10 h-48 w-48 rounded-full bg-saffron-500/10 blur-2xl" />

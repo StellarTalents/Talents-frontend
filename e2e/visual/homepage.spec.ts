@@ -15,7 +15,7 @@ test.describe('Homepage Visual Regression @visual', () => {
       const limit = parseInt(searchParams.get('limit') || '10', 10);
 
       const allCourses = Object.values(mockCourses);
-      const paginated = allCourses.slice(0, limit);
+      const paginated = allCourses.slice(0, Math.min(limit, 1));
 
       await route.fulfill({
         status: 200,
@@ -23,10 +23,13 @@ test.describe('Homepage Visual Regression @visual', () => {
         body: JSON.stringify({
           success: true,
           data: {
-            courses: paginated,
-            total: allCourses.length,
-            limit,
-            page: 1,
+            data: paginated,
+            meta: {
+              total: allCourses.length,
+              limit,
+              page: 1,
+              totalPages: Math.ceil(allCourses.length / limit),
+            },
           },
         }),
       });
@@ -71,12 +74,8 @@ test.describe('Homepage Visual Regression @visual', () => {
       await page.setViewportSize(viewportSize);
 
       await page.goto('/');
-      await page.waitForLoadState('networkidle');
-
-      await page.waitForSelector('h1', { state: 'visible', timeout: 10000 }).catch(() => {});
-      await page.waitForSelector('[class*="hero"]', { state: 'visible', timeout: 10000 }).catch(() => {});
-
-      await page.waitForTimeout(1500);
+      await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
+      await expect(page.getByText(mockCourses.reactFundamentals.title).first()).toBeVisible();
 
       const suffix = `${viewportName}-${viewportSize.width}x${viewportSize.height}`;
       await expect(page).toHaveScreenshot(`homepage-${suffix}.png`, {

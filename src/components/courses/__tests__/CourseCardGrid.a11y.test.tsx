@@ -148,6 +148,9 @@ describe('CourseCardGrid accessibility (#227)', () => {
     ).toHaveAttribute('aria-pressed', 'true');
 
     await user.tab();
+    expect(screen.getByRole('checkbox', { name: /compare mastering tailoring fundamentals/i })).toHaveFocus();
+
+    await user.tab();
     expect(secondLink).toHaveFocus();
   });
 });

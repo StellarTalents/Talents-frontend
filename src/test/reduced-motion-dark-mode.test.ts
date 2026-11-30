@@ -177,7 +177,7 @@ describe('confetti token dark-mode variants are sufficiently visible', () => {
 // 4. useReducedMotion hook — all four theme × motion combinations
 // ---------------------------------------------------------------------------
 
-const STORAGE_KEY = 'sorobanlard_reduced_motion';
+const STORAGE_KEY = 'stellartalents_reduced_motion';
 
 function mockMatchMedia(reducedMotion: boolean) {
   Object.defineProperty(window, 'matchMedia', {
@@ -291,7 +291,7 @@ describe('useReducedMotion — dark mode ([data-theme="dark"] on <html>)', () =>
     });
 
     expect(spy).toHaveBeenCalledWith(
-      expect.objectContaining({ type: 'sorobanlard:reduced-motion-changed' }),
+      expect.objectContaining({ type: 'stellartalents:reduced-motion-changed' }),
     );
 
     await act(async () => {

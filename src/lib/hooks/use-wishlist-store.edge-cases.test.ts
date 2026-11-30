@@ -10,7 +10,7 @@ import {
   useWishlistStore,
 } from './use-wishlist-store';
 
-const STORAGE_KEY = 'sorobanlard_wishlist';
+const STORAGE_KEY = 'stellartalents_wishlist';
 
 beforeEach(() => {
   act(() => { useWishlistStore.getState().clear(); });

@@ -39,11 +39,11 @@ export function TopBar() {
     };
 
     refreshCount();
-    window.addEventListener('sorobanlard:notifications-updated', refreshCount);
+    window.addEventListener('stellartalents:notifications-updated', refreshCount);
 
     return () => {
       window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('sorobanlard:notifications-updated', refreshCount as EventListener);
+      window.removeEventListener('stellartalents:notifications-updated', refreshCount as EventListener);
     };
   }, []);
 

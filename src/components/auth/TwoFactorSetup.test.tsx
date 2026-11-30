@@ -1,107 +1,77 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ToastProvider } from '@/components/ui/ToastProvider';
 import { TwoFactorSetup } from './TwoFactorSetup';
 
-// Mock the auth client so tests don't hit the network.
-const mockEnable = vi.fn();
-const mockVerifyTotp = vi.fn();
+const apiMocks = vi.hoisted(() => ({
+  setupInitiate: vi.fn(),
+  setupVerify: vi.fn(),
+}));
 
-vi.mock('@/lib/auth-client', () => ({
-  authClient: {
-    twoFactor: {
-      enable: (...args: unknown[]) => mockEnable(...args),
-      verifyTotp: (...args: unknown[]) => mockVerifyTotp(...args),
-    },
+vi.mock('@/lib/api/services', () => ({
+  twoFactorApi: {
+    setupInitiate: apiMocks.setupInitiate,
+    setupVerify: apiMocks.setupVerify,
   },
 }));
 
-// Mock the QR code renderer — jsdom can't render canvas/SVG QR codes.
-vi.mock('qrcode.react', () => ({
-  QRCodeSVG: ({ value }: { value: string }) => (
-    <div data-testid="qr-code" data-value={value} />
-  ),
-}));
+const renderSetup = () => render(<ToastProvider><TwoFactorSetup /></ToastProvider>);
+const startLabel = 'Enable Two-Factor Authentication';
 
 describe('TwoFactorSetup', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    apiMocks.setupInitiate.mockResolvedValue({ qrCode: 'data:image/png;base64,qr', backupCodes: ['A1', 'B2'] });
+    apiMocks.setupVerify.mockResolvedValue({ backupCodes: ['A1', 'B2'] });
   });
 
-  it('renders the initial setup step with a start button', () => {
-    render(<TwoFactorSetup />);
-    expect(
-      screen.getByRole('button', { name: /enable two-factor|set up|get started/i })
-    ).toBeInTheDocument();
+  it('renders the initial setup instructions and action', () => {
+    renderSetup();
+    expect(screen.getByText(/add an extra layer of security/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: startLabel })).toBeEnabled();
   });
 
-  it('shows the QR code and secret after enabling 2FA', async () => {
-    mockEnable.mockResolvedValue({
-      data: { totpURI: 'otpauth://totp/test?secret=ABC123', backupCodes: ['a', 'b'] },
-    });
+  it('shows the QR code and verification form after starting setup', async () => {
+    renderSetup();
+    fireEvent.click(screen.getByRole('button', { name: startLabel }));
 
-    render(<TwoFactorSetup />);
-    fireEvent.click(
-      screen.getByRole('button', { name: /enable two-factor|set up|get started/i })
-    );
-
-    await waitFor(() => {
-      expect(screen.getByTestId('qr-code')).toBeInTheDocument();
-    });
-    expect(screen.getByTestId('qr-code')).toHaveAttribute(
-      'data-value',
-      'otpauth://totp/test?secret=ABC123'
-    );
+    expect(await screen.findByAltText('2FA QR Code')).toHaveAttribute('src', 'data:image/png;base64,qr');
+    expect(screen.getByPlaceholderText('000000')).toBeInTheDocument();
+    expect(apiMocks.setupInitiate).toHaveBeenCalledOnce();
   });
 
-  it('accepts a verification code and submits it', async () => {
-    mockEnable.mockResolvedValue({
-      data: { totpURI: 'otpauth://totp/test?secret=ABC123', backupCodes: [] },
-    });
-    mockVerifyTotp.mockResolvedValue({ data: { success: true } });
+  it('validates and submits a six-digit code, then displays backup codes', async () => {
+    renderSetup();
+    fireEvent.click(screen.getByRole('button', { name: startLabel }));
+    const input = await screen.findByPlaceholderText('000000');
+    fireEvent.change(input, { target: { value: '12a4567' } });
+    expect(input).toHaveValue('124567');
+    fireEvent.click(screen.getByRole('button', { name: 'Verify and Enable' }));
 
-    render(<TwoFactorSetup />);
-    fireEvent.click(
-      screen.getByRole('button', { name: /enable two-factor|set up|get started/i })
-    );
-
-    const input = await screen.findByRole('textbox');
-    fireEvent.change(input, { target: { value: '123456' } });
-    expect(input).toHaveValue('123456');
-
-    fireEvent.click(screen.getByRole('button', { name: /verify|confirm|submit/i }));
-
-    await waitFor(() => {
-      expect(mockVerifyTotp).toHaveBeenCalledWith({ code: '123456' });
-    });
+    expect(await screen.findAllByText('Two-Factor Authentication Enabled')).toHaveLength(2);
+    expect(apiMocks.setupVerify).toHaveBeenCalledWith('124567');
+    fireEvent.click(screen.getByRole('button', { name: 'Show codes' }));
+    expect(screen.getByText('A1')).toBeInTheDocument();
   });
 
-  it('displays an error message when enabling fails', async () => {
-    mockEnable.mockRejectedValue(new Error('Network error'));
+  it('shows the recovery screen and toast when setup cannot start', async () => {
+    apiMocks.setupInitiate.mockRejectedValueOnce({ response: { data: { message: 'Network error' } } });
+    renderSetup();
+    fireEvent.click(screen.getByRole('button', { name: startLabel }));
 
-    render(<TwoFactorSetup />);
-    fireEvent.click(
-      screen.getByRole('button', { name: /enable two-factor|set up|get started/i })
-    );
-
-    expect(await screen.findByText(/network error|something went wrong|failed/i)).toBeInTheDocument();
+    expect(await screen.findByText('Setup Failed')).toBeInTheDocument();
+    expect(await screen.findByText('Network error')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Try Again' })).toBeInTheDocument();
   });
 
-  it('shows a loading state while enabling', async () => {
-    let resolveEnable: (value: unknown) => void = () => {};
-    mockEnable.mockReturnValue(
-      new Promise((resolve) => {
-        resolveEnable = resolve;
-      })
-    );
+  it('disables the setup button and shows a progress label while the request is pending', async () => {
+    let resolve: (value: unknown) => void = () => {};
+    apiMocks.setupInitiate.mockReturnValueOnce(new Promise((done) => { resolve = done; }));
+    renderSetup();
+    fireEvent.click(screen.getByRole('button', { name: startLabel }));
+    expect(screen.getByRole('button', { name: /setting up/i })).toBeDisabled();
 
-    render(<TwoFactorSetup />);
-    fireEvent.click(
-      screen.getByRole('button', { name: /enable two-factor|set up|get started/i })
-    );
-
-    expect(screen.getByRole('button', { name: /loading|enabling|please wait/i })).toBeDisabled();
-
-    resolveEnable({ data: { totpURI: 'otpauth://totp/test?secret=ABC123', backupCodes: [] } });
-    await waitFor(() => expect(screen.getByTestId('qr-code')).toBeInTheDocument());
+    resolve({ qrCode: 'data:image/png;base64,qr', backupCodes: [] });
+    await waitFor(() => expect(screen.getByAltText('2FA QR Code')).toBeInTheDocument());
   });
 });

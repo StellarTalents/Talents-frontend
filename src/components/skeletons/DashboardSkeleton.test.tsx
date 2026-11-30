@@ -10,17 +10,17 @@ describe('DashboardSkeleton', () => {
 
   it('renders a loading status region for assistive technology', () => {
     render(<DashboardSkeleton />);
-    expect(screen.getByRole('status')).toBeInTheDocument();
+    expect(screen.getByRole('status', { name: 'Loading dashboard' })).toBeInTheDocument();
   });
 
   it('exposes an accessible loading label', () => {
     render(<DashboardSkeleton />);
-    expect(screen.getByLabelText(/loading/i)).toBeInTheDocument();
+    expect(screen.getByRole('status', { name: 'Loading dashboard' })).toBeInTheDocument();
   });
 
   it('marks the skeleton as busy while loading', () => {
     render(<DashboardSkeleton />);
-    expect(screen.getByRole('status')).toHaveAttribute('aria-busy', 'true');
+    expect(screen.getByRole('status', { name: 'Loading dashboard' })).toHaveAttribute('aria-busy', 'true');
   });
 
   it('renders multiple placeholder blocks to mirror the populated dashboard', () => {

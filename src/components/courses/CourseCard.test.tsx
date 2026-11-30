@@ -46,7 +46,7 @@ vi.mock('@/lib/utils', () => ({
   cn: (...args: string[]) => args.filter(Boolean).join(' '),
   courseTotalMins: vi.fn((mins: number) => Math.floor(mins / 60)),
   formatUsdc: vi.fn((price: number) => `$${price.toFixed(2)}`),
-  levelChip: vi.fn(() => 'bg-sorobanlard-lilac text-sorobanlard-deep px-2 py-1 text-xs rounded'),
+  levelChip: vi.fn(() => 'bg-stellartalents-lilac text-stellartalents-deep px-2 py-1 text-xs rounded'),
 }));
 
 const mockCourse: Course = {
@@ -184,7 +184,7 @@ describe('CourseCard', () => {
 
     it('displays discount percentage', () => {
       render(<CourseCard course={mockCourse} />);
-      expect(screen.getByText(/-50%/i)).toBeInTheDocument();
+      expect(screen.getByText(/50% off/i)).toBeInTheDocument();
     });
   });
 
@@ -202,7 +202,7 @@ describe('CourseCard', () => {
 
     it('displays review count', () => {
       render(<CourseCard course={mockCourse} />);
-      expect(screen.getByText(/1,250/i)).toBeInTheDocument();
+      expect(screen.getByText(/\(1250\)/i)).toBeInTheDocument();
     });
   });
 
@@ -247,9 +247,9 @@ describe('CourseCard', () => {
   });
 
   describe('Enroll Button', () => {
-    it('shows enroll now badge when status is ACTIVE', () => {
+    it('shows the course price for an active course', () => {
       render(<CourseCard course={mockCourse} />);
-      expect(screen.getByText(/enroll now/i)).toBeInTheDocument();
+      expect(screen.getByText('$49.99')).toBeInTheDocument();
     });
     it('shows Enroll Free instead of price when freeCta is enabled', () => {
       const freeCourse = {

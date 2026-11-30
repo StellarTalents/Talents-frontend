@@ -138,31 +138,33 @@ export default function SettingsPage() {
           </div>
 
           <div className="space-y-4">
-            <label className="flex items-start gap-3 cursor-pointer">
+            <div className="flex items-start gap-3">
               <input
+                id="email-updates"
                 type="checkbox"
                 checked={emailUpdates}
                 onChange={(e) => setEmailUpdates(e.target.checked)}
                 className="mt-1"
               />
               <span>
-                <p className="text-sm font-medium text-ink-900">Email updates</p>
+                <label htmlFor="email-updates" className="text-sm font-medium text-ink-900 cursor-pointer">Email updates</label>
                 <p className="text-xs text-ink-500">Product news and announcements.</p>
               </span>
-            </label>
+            </div>
 
-            <label className="flex items-start gap-3 cursor-pointer">
+            <div className="flex items-start gap-3">
               <input
+                id="course-updates"
                 type="checkbox"
                 checked={courseUpdates}
                 onChange={(e) => setCourseUpdates(e.target.checked)}
                 className="mt-1"
               />
               <span>
-                <p className="text-sm font-medium text-ink-900">Course updates</p>
+                <label htmlFor="course-updates" className="text-sm font-medium text-ink-900 cursor-pointer">Course updates</label>
                 <p className="text-xs text-ink-500">New lessons and reminders.</p>
               </span>
-            </label>
+            </div>
           </div>
         </section>
 
@@ -174,18 +176,19 @@ export default function SettingsPage() {
           </div>
 
           <div className="space-y-4">
-            <label className="flex items-start gap-3 cursor-pointer">
+            <div className="flex items-start gap-3">
               <input
+                id="security-alerts"
                 type="checkbox"
                 checked={securityAlerts}
                 onChange={(e) => setSecurityAlerts(e.target.checked)}
                 className="mt-1"
               />
               <span>
-                <p className="text-sm font-medium text-ink-900">Security alerts</p>
+                <label htmlFor="security-alerts" className="text-sm font-medium text-ink-900 cursor-pointer">Security alerts</label>
                 <p className="text-xs text-ink-500">Sign-in and account change alerts.</p>
               </span>
-            </label>
+            </div>
 
             <div className="rounded-xl border border-ink-100 bg-ink-50 p-3">
               <p className="text-xs text-ink-500">

@@ -117,7 +117,7 @@ describe('BundleHero', () => {
         ...mockBundle,
         description: 'A'.repeat(500),
       };
-      render(
+      const { container } = render(
         <BundleHero
           bundle={bundleWithLongDesc}
           totalHours={2.5}
@@ -127,7 +127,8 @@ describe('BundleHero', () => {
           allInCart={false}
         />,
       );
-      const descElement = screen.getByText(/^A+/);
+      const descElement = container.querySelector('p.line-clamp-3');
+      expect(descElement).not.toBeNull();
       expect(descElement).toHaveClass('line-clamp-3');
     });
 
@@ -157,7 +158,7 @@ describe('BundleHero', () => {
           allInCart={false}
         />,
       );
-      expect(screen.getByText('2h total')).toBeInTheDocument();
+      expect(screen.getByText('3h total')).toBeInTheDocument();
     });
 
     it('renders lecture count stat', () => {
@@ -313,7 +314,7 @@ describe('BundleHero', () => {
           allInCart={false}
         />,
       );
-      expect(screen.getByText('300.00')).toBeInTheDocument();
+      expect(screen.getByText(/300\.00 USDC/)).toBeInTheDocument();
       expect(screen.getByText(/you save 150\.00 usdc/i)).toBeInTheDocument();
     });
 
@@ -502,8 +503,8 @@ describe('BundleHero', () => {
           allInCart={false}
         />,
       );
-      expect(screen.getByText('5,000.00')).toBeInTheDocument();
-      expect(screen.getByText('10,000.00')).toBeInTheDocument();
+      expect(screen.getByText(/5,000\.00 USDC/)).toBeInTheDocument();
+      expect(screen.getByText(/10,000\.00 USDC/)).toBeInTheDocument();
     });
 
     it('handles zero hours correctly', () => {

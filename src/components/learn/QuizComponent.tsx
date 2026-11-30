@@ -80,7 +80,10 @@ export function QuizComponent({
   const question = orderedQuestions[currentIndex];
   const isLastQuestion = currentIndex === total - 1;
   const options = question ? normalizeOptions(question) : [];
-  const selected = question ? (answers[question.id] ?? []) : [];
+  const selected = useMemo(
+    () => (question ? (answers[question.id] ?? []) : []),
+    [answers, question],
+  );
   const isSubmitted = question ? Boolean(submitted[question.id]) : false;
   const correct = question ? isAnswerCorrect(question, selected) : false;
   const answered = selected.length > 0;
@@ -250,7 +253,7 @@ export function QuizComponent({
           <button
             type="button"
             onClick={handleRetake}
-            className="inline-flex items-center gap-2 rounded-lg bg-sorobanlard-primary px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-sorobanlard-mid"
+            className="inline-flex items-center gap-2 rounded-lg bg-stellartalents-primary px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-stellartalents-mid"
           >
             <RotateCcw className="h-4 w-4" />
             Retake
@@ -305,7 +308,7 @@ export function QuizComponent({
           className="mt-2 h-2 w-full overflow-hidden rounded-full bg-ink-100"
         >
           <div
-            className="h-full rounded-full bg-sorobanlard-primary transition-all duration-300"
+            className="h-full rounded-full bg-stellartalents-primary transition-all duration-300"
             style={{ width: `${progressPercent}%` }}
           />
         </div>
@@ -337,7 +340,7 @@ export function QuizComponent({
                   "flex cursor-pointer items-start gap-3 rounded-lg border px-4 py-3 text-sm transition-all",
                   !isSubmitted &&
                     isSelected &&
-                    "border-sorobanlard-primary bg-sorobanlard-lilac/50",
+                    "border-stellartalents-primary bg-stellartalents-lilac/50",
                   !isSubmitted &&
                     !isSelected &&
                     "border-ink-200 hover:bg-ink-50",
@@ -360,8 +363,8 @@ export function QuizComponent({
                   className={cn(
                     "mt-0.5 h-4 w-4 flex-shrink-0",
                     question.type === "multi_select"
-                      ? "rounded accent-sorobanlard-primary"
-                      : "accent-sorobanlard-primary",
+                      ? "rounded accent-stellartalents-primary"
+                      : "accent-stellartalents-primary",
                   )}
                 />
                 <span className="flex-1 leading-snug text-ink-700">
@@ -420,7 +423,7 @@ export function QuizComponent({
             className={cn(
               "inline-flex items-center gap-1 rounded-lg px-4 py-2 text-sm font-medium transition-colors",
               answered
-                ? "bg-sorobanlard-primary text-white hover:bg-sorobanlard-mid"
+                ? "bg-stellartalents-primary text-white hover:bg-stellartalents-mid"
                 : "cursor-not-allowed bg-ink-100 text-ink-400",
             )}
           >
@@ -430,7 +433,7 @@ export function QuizComponent({
           <button
             type="button"
             onClick={handleNext}
-            className="inline-flex items-center gap-1 rounded-lg bg-sorobanlard-primary px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-sorobanlard-mid"
+            className="inline-flex items-center gap-1 rounded-lg bg-stellartalents-primary px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-stellartalents-mid"
           >
             {isLastQuestion ? "See Results" : "Next"}
             <ChevronRight className="h-4 w-4" />

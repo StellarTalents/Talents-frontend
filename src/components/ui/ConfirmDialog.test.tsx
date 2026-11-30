@@ -1,12 +1,12 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import ConfirmDialog from './ConfirmDialog';
+import { ConfirmDialog } from './ConfirmDialog';
 
 describe('ConfirmDialog', () => {
   const defaultProps = {
-    isOpen: true,
+    open: true,
     title: 'Delete course',
-    message: 'Are you sure you want to delete this course?',
+    description: 'Are you sure you want to delete this course?',
     onConfirm: vi.fn(),
     onCancel: vi.fn(),
   };
@@ -41,7 +41,7 @@ describe('ConfirmDialog', () => {
   });
 
   it('does not render content when closed', () => {
-    render(<ConfirmDialog {...defaultProps} isOpen={false} />);
+    render(<ConfirmDialog {...defaultProps} open={false} />);
 
     expect(screen.queryByText('Delete course')).not.toBeInTheDocument();
   });
@@ -67,7 +67,7 @@ describe('ConfirmDialog', () => {
   it('disables the confirm button and shows loading state while loading', () => {
     render(<ConfirmDialog {...defaultProps} isLoading />);
 
-    const confirmButton = screen.getByRole('button', { name: /confirm/i });
+    const confirmButton = screen.getByRole('button', { name: /loading/i });
     expect(confirmButton).toBeDisabled();
   });
 
@@ -75,7 +75,7 @@ describe('ConfirmDialog', () => {
     const onConfirm = vi.fn();
     render(<ConfirmDialog {...defaultProps} onConfirm={onConfirm} isLoading />);
 
-    fireEvent.click(screen.getByRole('button', { name: /confirm/i }));
+    fireEvent.click(screen.getByRole('button', { name: /loading/i }));
 
     expect(onConfirm).not.toHaveBeenCalled();
   });

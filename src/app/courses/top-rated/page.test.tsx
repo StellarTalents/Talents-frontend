@@ -51,7 +51,7 @@ describe('Top-rated courses page', () => {
     expect(await screen.findByText('Advanced Pastry')).toBeInTheDocument();
     expect(screen.getByText('Everyday Baking')).toBeInTheDocument();
     expect(screen.queryByText('Kitchen Basics')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Baking (3)' })).toBeInTheDocument();
+    expect(await screen.findByText('Baking')).toBeInTheDocument();
 
     const courseCards = screen.getAllByRole('article');
     expect(within(courseCards[0]).getByText('Advanced Pastry')).toBeInTheDocument();

@@ -1,125 +1,61 @@
-import { render, screen, fireEvent } from '@testing-library/react';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { NotesPanel } from './NotesPanel';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import NotesPanel, { type Note } from './NotesPanel';
 
-// Mock the notes store so tests stay focused on NotesPanel behaviour.
-const mockAddNote = vi.fn();
-const mockDeleteNote = vi.fn();
-
-vi.mock('@/lib/hooks/use-notes-store', () => ({
-  useNotesStore: vi.fn(() => ({
-    notes: [],
-    addNote: mockAddNote,
-    deleteNote: mockDeleteNote,
-  })),
-}));
-
-import { useNotesStore } from '@/lib/hooks/use-notes-store';
-
-const mockUseNotesStore = vi.mocked(useNotesStore);
-
-const sampleNotes = [
-  {
-    id: 'note-1',
-    lessonId: 'lesson-1',
-    content: 'Remember to review hooks.',
-    timestamp: 42,
-    createdAt: new Date('2024-01-01T00:00:00Z').toISOString(),
-  },
-  {
-    id: 'note-2',
-    lessonId: 'lesson-1',
-    content: 'Second note about state.',
-    timestamp: 120,
-    createdAt: new Date('2024-01-02T00:00:00Z').toISOString(),
-  },
+const key = 'stellartalents_notes_course-1_lesson-1';
+const videoRef = { current: { currentTime: 42, play: vi.fn().mockResolvedValue(undefined) } } as any;
+const sampleNotes: Note[] = [
+  { id: 'note-1', timestamp: 42, text: 'Review hooks.', createdAt: '2026-11-28T12:00:00.000Z' },
+  { id: 'note-2', timestamp: 120, text: 'Compare state updates.', createdAt: '2026-11-29T12:00:00.000Z' },
 ];
+
+const renderPanel = () => render(
+  <NotesPanel courseId="course-1" lectureId="lesson-1" videoRef={videoRef} />,
+);
 
 describe('NotesPanel', () => {
   beforeEach(() => {
+    localStorage.clear();
+    videoRef.current.currentTime = 42;
     vi.clearAllMocks();
-    mockUseNotesStore.mockReturnValue({
-      notes: [],
-      addNote: mockAddNote,
-      deleteNote: mockDeleteNote,
-    } as ReturnType<typeof useNotesStore>);
   });
 
-  describe('Empty state', () => {
-    it('renders the panel heading', () => {
-      render(<NotesPanel lessonId="lesson-1" />);
-      expect(screen.getByText(/notes/i)).toBeInTheDocument();
-    });
-
-    it('shows an empty-state message when there are no notes', () => {
-      render(<NotesPanel lessonId="lesson-1" />);
-      expect(screen.getByText(/no notes yet/i)).toBeInTheDocument();
-    });
+  it('renders the heading and empty state', () => {
+    renderPanel();
+    expect(screen.getByRole('heading', { name: 'Notes' })).toBeInTheDocument();
+    expect(screen.getByText(/no notes yet/i)).toBeInTheDocument();
   });
 
-  describe('Populated state', () => {
-    it('renders each note content', () => {
-      mockUseNotesStore.mockReturnValue({
-        notes: sampleNotes,
-        addNote: mockAddNote,
-        deleteNote: mockDeleteNote,
-      } as ReturnType<typeof useNotesStore>);
-
-      render(<NotesPanel lessonId="lesson-1" />);
-      expect(screen.getByText('Remember to review hooks.')).toBeInTheDocument();
-      expect(screen.getByText('Second note about state.')).toBeInTheDocument();
-    });
-
-    it('does not show the empty-state message when notes exist', () => {
-      mockUseNotesStore.mockReturnValue({
-        notes: sampleNotes,
-        addNote: mockAddNote,
-        deleteNote: mockDeleteNote,
-      } as ReturnType<typeof useNotesStore>);
-
-      render(<NotesPanel lessonId="lesson-1" />);
-      expect(screen.queryByText(/no notes yet/i)).not.toBeInTheDocument();
-    });
+  it('loads notes from local storage', async () => {
+    localStorage.setItem(key, JSON.stringify(sampleNotes));
+    renderPanel();
+    expect(await screen.findByText('Review hooks.')).toBeInTheDocument();
+    expect(screen.getByText('Compare state updates.')).toBeInTheDocument();
   });
 
-  describe('Adding a note', () => {
-    it('calls addNote with the typed content on submit', () => {
-      render(<NotesPanel lessonId="lesson-1" />);
+  it('saves a non-empty note with the current video timestamp', async () => {
+    renderPanel();
+    fireEvent.change(screen.getByPlaceholderText(/write a note/i), { target: { value: '  Remember this example  ' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save note' }));
 
-      const input = screen.getByRole('textbox');
-      fireEvent.change(input, { target: { value: 'A brand new note' } });
-      fireEvent.submit(input.closest('form') as HTMLFormElement);
-
-      expect(mockAddNote).toHaveBeenCalledTimes(1);
-      expect(mockAddNote).toHaveBeenCalledWith(
-        expect.objectContaining({ content: 'A brand new note' })
-      );
-    });
-
-    it('does not call addNote when the input is empty', () => {
-      render(<NotesPanel lessonId="lesson-1" />);
-
-      const input = screen.getByRole('textbox');
-      fireEvent.submit(input.closest('form') as HTMLFormElement);
-
-      expect(mockAddNote).not.toHaveBeenCalled();
-    });
+    expect(await screen.findByText('Remember this example')).toBeInTheDocument();
+    await waitFor(() => expect(JSON.parse(localStorage.getItem(key) || '[]')).toEqual([
+      expect.objectContaining({ text: 'Remember this example', timestamp: 42 }),
+    ]));
   });
 
-  describe('Deleting a note', () => {
-    it('calls deleteNote with the note id when the delete button is clicked', () => {
-      mockUseNotesStore.mockReturnValue({
-        notes: sampleNotes,
-        addNote: mockAddNote,
-        deleteNote: mockDeleteNote,
-      } as ReturnType<typeof useNotesStore>);
+  it('does not enable save when the note is empty', () => {
+    renderPanel();
+    expect(screen.getByRole('button', { name: 'Save note' })).toBeDisabled();
+  });
 
-      render(<NotesPanel lessonId="lesson-1" />);
+  it('deletes a saved note', async () => {
+    localStorage.setItem(key, JSON.stringify(sampleNotes));
+    renderPanel();
+    await screen.findByText('Review hooks.');
+    fireEvent.click(screen.getAllByTitle('Delete note')[0]);
 
-      const deleteButtons = screen.getAllByRole('button', { name: /delete/i });
-      fireEvent.click(deleteButtons[0]);
-
-      expect(mockDeleteNote).toHaveBeenCalledWith('note-1');
-    });
+    await waitFor(() => expect(screen.queryByText('Review hooks.')).not.toBeInTheDocument());
+    expect(JSON.parse(localStorage.getItem(key) || '[]')).toEqual([sampleNotes[1]]);
   });
 });

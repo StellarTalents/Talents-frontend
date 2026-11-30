@@ -29,8 +29,8 @@ interface StudentTableProps {
 function SortIcon({ column, sortKey, sortDir }: { column: SortKey; sortKey: SortKey; sortDir: SortDir }) {
   if (column !== sortKey) return <ArrowUpDown className="ml-1 inline h-3 w-3 text-ink-300" />;
   return sortDir === 'asc'
-    ? <ArrowUp className="ml-1 inline h-3 w-3 text-sorobanlard-primary" />
-    : <ArrowDown className="ml-1 inline h-3 w-3 text-sorobanlard-primary" />;
+    ? <ArrowUp className="ml-1 inline h-3 w-3 text-stellartalents-primary" />
+    : <ArrowDown className="ml-1 inline h-3 w-3 text-stellartalents-primary" />;
 }
 
 export function StudentTable({
@@ -110,7 +110,7 @@ export function StudentTable({
             id="course-filter"
             value={selectedCourseId}
             onChange={(e) => onCourseFilter(e.target.value)}
-            className="ml-auto rounded-lg border border-ink-100 bg-white px-3 py-1.5 text-xs text-ink-800 focus:border-sorobanlard-primary focus:outline-none focus:ring-1 focus:ring-sorobanlard-primary"
+            className="ml-auto rounded-lg border border-ink-100 bg-white px-3 py-1.5 text-xs text-ink-800 focus:border-stellartalents-primary focus:outline-none focus:ring-1 focus:ring-stellartalents-primary"
           >
             <option value="">All courses</option>
             {courseOptions.map((c) => (
@@ -156,11 +156,11 @@ export function StudentTable({
             <tbody>
               {loading && (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-sm text-ink-500" role="status">
-                    <span className="inline-flex items-center gap-2">
-                      <span className="h-2.5 w-2.5 rounded-full bg-sorobanlard-primary animate-pulse" />
+                  <td colSpan={7} className="py-12 text-center text-sm text-ink-500">
+                    <div role="status" className="inline-flex items-center gap-2">
+                      <span className="h-2.5 w-2.5 rounded-full bg-stellartalents-primary animate-pulse" aria-hidden="true" />
                       Loading students…
-                    </span>
+                    </div>
                   </td>
                 </tr>
               )}
@@ -190,9 +190,9 @@ export function StudentTable({
                   key={`${row.studentId}-${row.courseId}`}
                   onClick={() => onRowClick(row.studentId)}
                   className={cn(
-                    'cursor-pointer border-b border-ink-50 transition-colors hover:bg-sorobanlard-lilac/30',
+                    'cursor-pointer border-b border-ink-50 transition-colors hover:bg-stellartalents-lilac/30',
                     i % 2 === 0 ? 'bg-white' : 'bg-ink-50/40',
-                    detail?.studentId === row.studentId && 'bg-sorobanlard-lilac/50',
+                    detail?.studentId === row.studentId && 'bg-stellartalents-lilac/50',
                   )}
                 >
                   {/* Avatar */}
@@ -240,7 +240,7 @@ export function StudentTable({
                             row.progressPercent >= 100
                               ? 'bg-leaf-500'
                               : row.progressPercent >= 50
-                              ? 'bg-sorobanlard-primary'
+                              ? 'bg-stellartalents-primary'
                               : 'bg-saffron-400',
                           )}
                           style={{ width: `${row.progressPercent}%` }}
@@ -285,7 +285,7 @@ export function StudentTable({
 
           {detailLoading ? (
             <div className="flex items-center justify-center py-10">
-              <span className="h-2.5 w-2.5 rounded-full bg-sorobanlard-primary animate-pulse" />
+              <span className="h-2.5 w-2.5 rounded-full bg-stellartalents-primary animate-pulse" />
               <span className="ml-2 text-xs text-ink-400">Loading…</span>
             </div>
           ) : detail && (
@@ -316,7 +316,7 @@ export function StudentTable({
                   <div className="mb-3 flex items-center gap-2">
                     <div className="h-1.5 flex-1 rounded-full bg-ink-100 overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-sorobanlard-primary"
+                        className="h-full rounded-full bg-stellartalents-primary"
                         style={{ width: `${enr.progressPercent}%` }}
                       />
                     </div>

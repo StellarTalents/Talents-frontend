@@ -99,7 +99,7 @@ describe('CategoryHero', () => {
 
     it('provides fallback gradient for unknown categories', () => {
       const meta = getCategoryMeta('some-new-category');
-      expect(meta.gradient).toBe('from-sorobanlard-lilac to-saffron-100');
+      expect(meta.gradient).toBe('from-stellartalents-lilac to-saffron-100');
     });
   });
 

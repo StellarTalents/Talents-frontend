@@ -100,7 +100,7 @@ test.describe('LearnSidebar Visual Regression @visual', () => {
   test.beforeEach(async ({ context, page }) => {
     // /dashboard/* is gated by middleware on the session cookie
     await context.addCookies([
-      { name: 'sorobanlard_token', value: 'visual-test-token', url: 'http://localhost:3001' },
+      { name: 'stellartalents_token', value: 'visual-test-token', url: 'http://localhost:3001' },
     ]);
 
     await page.route('**/api/v1/courses/*', async (route) => {
@@ -151,7 +151,6 @@ test.describe('LearnSidebar Visual Regression @visual', () => {
 
       // The learn page lives under /dashboard, not /courses
       await page.goto('/dashboard/courses/course-test/learn');
-      await page.waitForLoadState('networkidle');
 
       // Wait for the curriculum sidebar to render real content before snapshotting
       await page.getByText('Module 1: Basics').first().waitFor({ state: 'visible', timeout: 10000 });

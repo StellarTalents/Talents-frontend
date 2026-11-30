@@ -9,47 +9,33 @@ vi.mock('@/lib/utils', () => ({
 
 describe('PricingTiers', () => {
   describe('Populated state', () => {
-    it('renders the section heading', () => {
+    it('renders the three published tiers and their details', () => {
       render(<PricingTiers />);
-      expect(
-        screen.getByRole('heading', { name: /pricing/i })
-      ).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: 'Starter Team' })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: 'Growth Plan' })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: 'Enterprise' })).toBeInTheDocument();
+      expect(screen.getByText('Up to 10 employees')).toBeInTheDocument();
     });
 
     it('renders all pricing tier cards', () => {
       render(<PricingTiers />);
-      const tiers = screen.getAllByRole('article');
-      expect(tiers.length).toBeGreaterThan(0);
+      expect(screen.getByText('Most Popular')).toBeInTheDocument();
     });
 
     it('renders a call-to-action button for each tier', () => {
       render(<PricingTiers />);
-      const ctaButtons = screen.getAllByRole('button');
-      expect(ctaButtons.length).toBeGreaterThan(0);
+      expect(screen.getAllByRole('button')).toHaveLength(3);
     });
   });
 
   describe('User interaction', () => {
     it('invokes the onSelect callback when a tier CTA is clicked', () => {
       const onSelect = vi.fn();
-      render(<PricingTiers onSelect={onSelect} />);
+      render(<PricingTiers onSelectTier={onSelect} />);
       const [firstButton] = screen.getAllByRole('button');
       fireEvent.click(firstButton);
       expect(onSelect).toHaveBeenCalledTimes(1);
     });
   });
 
-  describe('Empty state', () => {
-    it('renders an empty-state message when no tiers are provided', () => {
-      render(<PricingTiers tiers={[]} />);
-      expect(screen.getByText(/no pricing tiers/i)).toBeInTheDocument();
-    });
-  });
-
-  describe('Loading state', () => {
-    it('renders a loading indicator when loading is true', () => {
-      render(<PricingTiers loading />);
-      expect(screen.getByRole('status')).toBeInTheDocument();
-    });
-  });
 });

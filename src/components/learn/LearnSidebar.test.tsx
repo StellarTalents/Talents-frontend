@@ -1,98 +1,64 @@
-import { render, screen, fireEvent } from '@testing-library/react';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import type { CourseModule } from '@/types';
 import { LearnSidebar } from './LearnSidebar';
 
-// Mock next/link so anchors render as plain <a> elements in jsdom
-vi.mock('next/link', () => ({
-  default: function MockLink({ href, children, ...rest }: any) {
-    return (
-      <a href={typeof href === 'string' ? href : String(href)} {...rest}>
-        {children}
-      </a>
-    );
+const modules = [
+  {
+    id: 'module-1', courseId: 'course-1', title: 'React Foundations', position: 0,
+    lessons: [
+      { id: 'lesson-1', moduleId: 'module-1', title: 'Introduction to React', videoDuration: 300 },
+      { id: 'lesson-2', moduleId: 'module-1', title: 'Hooks Deep Dive', videoDuration: 720 },
+    ],
   },
-}));
-
-// Mock the lib/utils module used for class merging
-vi.mock('@/lib/utils', () => ({
-  cn: (...args: string[]) => args.filter(Boolean).join(' '),
-}));
-
-const mockLessons = [
-  { id: 'lesson-1', title: 'Introduction to React', completed: true },
-  { id: 'lesson-2', title: 'Hooks Deep Dive', completed: false },
-  { id: 'lesson-3', title: 'Advanced Patterns', completed: false },
-];
+  {
+    id: 'module-2', courseId: 'course-1', title: 'Advanced Topics', position: 1,
+    lessons: [{ id: 'lesson-3', moduleId: 'module-2', title: 'Advanced Patterns', videoDuration: 60 }],
+  },
+] as CourseModule[];
 
 describe('LearnSidebar', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
+  it('renders the curriculum heading, modules, and lesson options', () => {
+    render(<LearnSidebar modules={modules} />);
+    expect(screen.getByRole('heading', { name: 'Course Curriculum' })).toBeInTheDocument();
+    expect(screen.getByText('React Foundations')).toBeInTheDocument();
+    expect(screen.getByText('Introduction to React')).toBeInTheDocument();
+    expect(screen.getByText('Hooks Deep Dive')).toBeInTheDocument();
   });
 
-  describe('Populated state', () => {
-    it('renders the sidebar heading', () => {
-      render(<LearnSidebar lessons={mockLessons} />);
-      expect(screen.getByRole('heading', { level: 2 })).toBeInTheDocument();
-    });
-
-    it('renders every lesson title', () => {
-      render(<LearnSidebar lessons={mockLessons} />);
-      mockLessons.forEach((lesson) => {
-        expect(screen.getByText(lesson.title)).toBeInTheDocument();
-      });
-    });
-
-    it('renders a link for each lesson', () => {
-      render(<LearnSidebar lessons={mockLessons} />);
-      const links = screen.getAllByRole('link');
-      expect(links).toHaveLength(mockLessons.length);
-    });
-
-    it('marks completed lessons with a completed indicator', () => {
-      render(<LearnSidebar lessons={mockLessons} />);
-      expect(screen.getByText('Introduction to React')).toBeInTheDocument();
-      expect(screen.getAllByText(/completed/i).length).toBeGreaterThan(0);
-    });
+  it('expands another module and selects a lesson', () => {
+    const onSelectLesson = vi.fn();
+    render(<LearnSidebar modules={modules} onSelectLesson={onSelectLesson} />);
+    fireEvent.click(screen.getByRole('button', { name: /advanced topics/i }));
+    fireEvent.click(screen.getByRole('option', { name: /advanced patterns/i }));
+    expect(onSelectLesson).toHaveBeenCalledWith('lesson-3');
   });
 
-  describe('Empty state', () => {
-    it('renders an empty message when there are no lessons', () => {
-      render(<LearnSidebar lessons={[]} />);
-      expect(screen.getByText(/no lessons/i)).toBeInTheDocument();
-    });
-
-    it('does not render lesson links when empty', () => {
-      render(<LearnSidebar lessons={[]} />);
-      expect(screen.queryAllByRole('link')).toHaveLength(0);
-    });
+  it('marks the current lesson and completed lessons accessibly', () => {
+    render(<LearnSidebar modules={modules} currentLessonId="lesson-2" completedLessonIds={['lesson-1']} />);
+    expect(screen.getByRole('option', { name: /hooks deep dive/i })).toHaveAttribute('aria-current', 'true');
+    expect(screen.getByText('1/3 completed')).toBeInTheDocument();
   });
 
-  describe('Loading state', () => {
-    it('renders a loading indicator when loading is true', () => {
-      render(<LearnSidebar lessons={[]} loading />);
-      expect(screen.getByText(/loading/i)).toBeInTheDocument();
-    });
-
-    it('does not render the empty message while loading', () => {
-      render(<LearnSidebar lessons={[]} loading />);
-      expect(screen.queryByText(/no lessons/i)).not.toBeInTheDocument();
-    });
+  it('filters lessons by the search input', () => {
+    render(<LearnSidebar modules={modules} />);
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Search lessons' }), { target: { value: 'hooks' } });
+    expect(screen.getByRole('option', { name: /hooks deep dive/i })).toBeInTheDocument();
+    expect(screen.queryByRole('option', { name: /introduction to react/i })).not.toBeInTheDocument();
+    expect(screen.getByText('1 lesson found')).toBeInTheDocument();
   });
 
-  describe('Interactions', () => {
-    it('calls onLessonSelect when a lesson is clicked', () => {
-      const onLessonSelect = vi.fn();
-      render(<LearnSidebar lessons={mockLessons} onLessonSelect={onLessonSelect} />);
-      fireEvent.click(screen.getByText('Hooks Deep Dive'));
-      expect(onLessonSelect).toHaveBeenCalledWith('lesson-2');
-    });
+  it('expands and collapses all modules', () => {
+    render(<LearnSidebar modules={modules} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Expand All' }));
+    expect(screen.getByText('Advanced Patterns')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Collapse All' }));
+    expect(screen.queryByText('Advanced Patterns')).not.toBeInTheDocument();
+  });
 
-    it('filters lessons when typing in the search input', () => {
-      render(<LearnSidebar lessons={mockLessons} />);
-      const input = screen.getByRole('textbox');
-      fireEvent.change(input, { target: { value: 'Hooks' } });
-      expect(screen.getByText('Hooks Deep Dive')).toBeInTheDocument();
-      expect(screen.queryByText('Introduction to React')).not.toBeInTheDocument();
-    });
+  it('renders safely with an empty module list', () => {
+    render(<LearnSidebar modules={[]} />);
+    expect(screen.getByRole('heading', { name: 'Course Curriculum' })).toBeInTheDocument();
+    expect(screen.queryAllByRole('option')).toHaveLength(0);
   });
 });

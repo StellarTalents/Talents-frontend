@@ -38,7 +38,7 @@ interface VideoPlayerProps {
 // ── Constants ─────────────────────────────────────────────────────
 const AUTOSAVE_INTERVAL_MS  = 30_000; // save every 30 s
 const COMPLETION_THRESHOLD  = 0.95;   // 95 %
-const CAPTIONS_STORAGE_KEY = 'sorobanlard-captions-enabled';
+const CAPTIONS_STORAGE_KEY = 'stellartalents-captions-enabled';
 
 // ── Component ─────────────────────────────────────────────────────
 const VideoPlayerInner = forwardRef<
@@ -328,7 +328,8 @@ const VideoPlayerInner = forwardRef<
   const handlePause = useCallback(() => {
     setPlaying(false);
     setShowControls(true);
-  }, []);
+    void saveProgress();
+  }, [saveProgress]);
 
   const handleWaiting = useCallback(() => setBuffering(true), []);
   const handlePlaying = useCallback(() => setBuffering(false), []);
@@ -336,10 +337,14 @@ const VideoPlayerInner = forwardRef<
   return (
     <div
       ref={wrapperRef}
+      role="region"
+      aria-label="Video player"
       className={`relative group bg-black rounded-lg overflow-hidden ${className}`}
       onMouseMove={resetControlsTimer}
       onMouseLeave={() => setShowControls(false)}
     >
+      {/* The platform only receives VTT caption tracks when a course provides them. */}
+      {/* eslint-disable-next-line jsx-a11y/media-has-caption -- Some course videos have no supplied captions file. */}
       <video
         ref={videoRef}
         src={activeSrc}

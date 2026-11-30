@@ -1,11 +1,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, act } from '@testing-library/react';
-import { ToastProvider, useToast } from './ToastProvider';
+import { ToastProvider, useToastContext } from './ToastProvider';
 
 function TriggerToast({ message, duration }: { message: string; duration?: number }) {
-  const { showToast } = useToast();
+  const { push } = useToastContext();
   return (
-    <button type="button" onClick={() => showToast(message, duration)}>
+    <button type="button" onClick={() => push({ title: message, duration, variant: 'success' })}>
       Trigger
     </button>
   );
@@ -77,7 +77,7 @@ describe('ToastProvider', () => {
     expect(screen.getByText('Temporary toast')).toBeInTheDocument();
 
     act(() => {
-      vi.advanceTimersByTime(3000);
+      vi.advanceTimersByTime(3220);
     });
 
     expect(screen.queryByText('Temporary toast')).not.toBeInTheDocument();

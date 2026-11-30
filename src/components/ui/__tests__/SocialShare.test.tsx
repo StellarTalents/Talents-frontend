@@ -19,7 +19,7 @@ describe('SocialShare', () => {
   });
 
   it('renders share buttons', () => {
-    render(<SocialShare url="https://sorobanlard.com/certificates/abc" courseTitle="React Basics" />);
+    render(<SocialShare url="https://stellartalents.com/certificates/abc" courseTitle="React Basics" />);
     expect(screen.getByRole('button', { name: /linkedin/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /twitter/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /facebook/i })).toBeInTheDocument();
@@ -27,10 +27,10 @@ describe('SocialShare', () => {
   });
 
   it('uses an absolute URL when url prop is already absolute (regression #134)', () => {
-    render(<SocialShare url="https://sorobanlard.com/certificates/abc" />);
+    render(<SocialShare url="https://stellartalents.com/certificates/abc" />);
     fireEvent.click(screen.getByRole('button', { name: /linkedin/i }));
     const calledUrl = mockWindowOpen.mock.calls[0][0] as string;
-    expect(calledUrl).toContain(encodeURIComponent('https://sorobanlard.com/certificates/abc'));
+    expect(calledUrl).toContain(encodeURIComponent('https://stellartalents.com/certificates/abc'));
   });
 
   it('resolves a relative url prop to an absolute URL (regression #134)', () => {
@@ -38,13 +38,12 @@ describe('SocialShare', () => {
     render(<SocialShare url="/certificates/abc123" />);
     fireEvent.click(screen.getByRole('button', { name: /linkedin/i }));
     const calledUrl = mockWindowOpen.mock.calls[0][0] as string;
-    // Should contain the resolved absolute URL, not the raw relative path
-    expect(calledUrl).not.toContain('%2Fcertificates%2Fabc123');
-    expect(calledUrl).toContain('http%3A%2F%2Flocalhost%2Fcertificates%2Fabc123');
+    // The encoded URL includes the relative path after the current origin.
+    expect(calledUrl).toContain('http%3A%2F%2Flocalhost%3A3000%2Fcertificates%2Fabc123');
   });
 
   it('LinkedIn share link contains encoded absolute URL', () => {
-    render(<SocialShare url="https://sorobanlard.com/certificates/test-id" />);
+    render(<SocialShare url="https://stellartalents.com/certificates/test-id" />);
     fireEvent.click(screen.getByRole('button', { name: /linkedin/i }));
     expect(mockWindowOpen).toHaveBeenCalledWith(
       expect.stringContaining('linkedin.com/sharing/share-offsite/?url='),
@@ -52,30 +51,30 @@ describe('SocialShare', () => {
       expect.any(String),
     );
     const linkedinUrl = mockWindowOpen.mock.calls[0][0] as string;
-    expect(linkedinUrl).toContain(encodeURIComponent('https://sorobanlard.com/certificates/test-id'));
+    expect(linkedinUrl).toContain(encodeURIComponent('https://stellartalents.com/certificates/test-id'));
   });
 
   it('Twitter share link contains encoded absolute URL', () => {
-    render(<SocialShare url="https://sorobanlard.com/certificates/test-id" courseTitle="Web Dev" />);
+    render(<SocialShare url="https://stellartalents.com/certificates/test-id" courseTitle="Web Dev" />);
     fireEvent.click(screen.getByRole('button', { name: /twitter/i }));
     const twitterUrl = mockWindowOpen.mock.calls[0][0] as string;
     expect(twitterUrl).toContain('twitter.com/intent/tweet');
-    expect(twitterUrl).toContain(encodeURIComponent('https://sorobanlard.com/certificates/test-id'));
+    expect(twitterUrl).toContain(encodeURIComponent('https://stellartalents.com/certificates/test-id'));
   });
 
   it('Facebook share link contains encoded absolute URL', () => {
-    render(<SocialShare url="https://sorobanlard.com/certificates/test-id" />);
+    render(<SocialShare url="https://stellartalents.com/certificates/test-id" />);
     fireEvent.click(screen.getByRole('button', { name: /facebook/i }));
     const fbUrl = mockWindowOpen.mock.calls[0][0] as string;
     expect(fbUrl).toContain('facebook.com/sharer/sharer.php');
-    expect(fbUrl).toContain(encodeURIComponent('https://sorobanlard.com/certificates/test-id'));
+    expect(fbUrl).toContain(encodeURIComponent('https://stellartalents.com/certificates/test-id'));
   });
 
   it('copy link button copies the absolute URL to clipboard', async () => {
-    render(<SocialShare url="https://sorobanlard.com/certificates/abc" />);
+    render(<SocialShare url="https://stellartalents.com/certificates/abc" />);
     fireEvent.click(screen.getByRole('button', { name: /copy/i }));
     await vi.waitFor(() => {
-      expect(mockWriteText).toHaveBeenCalledWith('https://sorobanlard.com/certificates/abc');
+      expect(mockWriteText).toHaveBeenCalledWith('https://stellartalents.com/certificates/abc');
     });
   });
 });

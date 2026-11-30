@@ -13,47 +13,49 @@ describe('AutoplayCountdown', () => {
   });
 
   it('renders the initial countdown value', () => {
-    render(<AutoplayCountdown seconds={5} onComplete={vi.fn()} />);
+    render(<AutoplayCountdown nextTitle="Next lesson" seconds={5} onComplete={vi.fn()} onCancel={vi.fn()} />);
     expect(screen.getByText(/5/)).toBeInTheDocument();
   });
 
-  it('decrements the countdown as time passes', () => {
-    render(<AutoplayCountdown seconds={5} onComplete={vi.fn()} />);
-    act(() => {
-      vi.advanceTimersByTime(1000);
+  it('decrements the countdown as time passes', async () => {
+    render(<AutoplayCountdown nextTitle="Next lesson" seconds={5} onComplete={vi.fn()} onCancel={vi.fn()} />);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1000);
     });
     expect(screen.getByText(/4/)).toBeInTheDocument();
   });
 
-  it('calls onComplete when the countdown reaches zero', () => {
+  it('calls onComplete when the countdown reaches zero', async () => {
     const onComplete = vi.fn();
-    render(<AutoplayCountdown seconds={3} onComplete={onComplete} />);
-    act(() => {
-      vi.advanceTimersByTime(3000);
-    });
+    render(<AutoplayCountdown nextTitle="Next lesson" seconds={3} onComplete={onComplete} onCancel={vi.fn()} />);
+    for (let second = 0; second < 3; second += 1) {
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1000);
+      });
+    }
     expect(onComplete).toHaveBeenCalledTimes(1);
   });
 
   it('does not call onComplete before the countdown finishes', () => {
     const onComplete = vi.fn();
-    render(<AutoplayCountdown seconds={3} onComplete={onComplete} />);
+    render(<AutoplayCountdown nextTitle="Next lesson" seconds={3} onComplete={onComplete} onCancel={vi.fn()} />);
     act(() => {
       vi.advanceTimersByTime(2000);
     });
     expect(onComplete).not.toHaveBeenCalled();
   });
 
-  it('cancels the countdown when the cancel control is clicked', () => {
+  it('cancels the countdown when the cancel control is clicked', async () => {
     const onComplete = vi.fn();
     const onCancel = vi.fn();
     render(
-      <AutoplayCountdown seconds={3} onComplete={onComplete} onCancel={onCancel} />
+      <AutoplayCountdown nextTitle="Next lesson" seconds={3} onComplete={onComplete} onCancel={onCancel} />
     );
     const cancelButton = screen.getByRole('button', { name: /cancel/i });
     fireEvent.click(cancelButton);
     expect(onCancel).toHaveBeenCalledTimes(1);
-    act(() => {
-      vi.advanceTimersByTime(3000);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(3000);
     });
     expect(onComplete).not.toHaveBeenCalled();
   });

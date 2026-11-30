@@ -42,14 +42,21 @@ describe('CheckoutSteps', () => {
   it('highlights the current step with border styling', () => {
     render(<CheckoutSteps steps={mockSteps} currentStep={1} />);
     const currentIndicator = screen.getByText('1').closest('span');
-    expect(currentIndicator).toHaveClass('border-sorobanlard-primary');
+    expect(currentIndicator).toHaveClass('border-stellartalents-primary');
   });
 
-  it('renders step numbers for future and current steps', () => {
+  it('renders numbers for the current and future steps', () => {
     render(<CheckoutSteps steps={mockSteps} currentStep={2} />);
-    expect(screen.getByText('1')).toBeInTheDocument();
     expect(screen.getByText('2')).toBeInTheDocument();
     expect(screen.getByText('3')).toBeInTheDocument();
+  });
+
+  it('shows a completion check for earlier steps', () => {
+    const { container } = render(<CheckoutSteps steps={mockSteps} currentStep={3} />);
+    const items = container.querySelectorAll('ol > li');
+    expect(items[0].querySelector('svg')).toBeInTheDocument();
+    expect(items[1].querySelector('svg')).toBeInTheDocument();
+    expect(items[2]).toHaveTextContent('Confirmation');
   });
 
   it('has a navigation role for accessibility', () => {
@@ -80,7 +87,8 @@ describe('CheckoutSteps', () => {
 
   it('styles completed steps differently from incomplete steps', () => {
     const { container } = render(<CheckoutSteps steps={mockSteps} currentStep={3} />);
-    const completedStep = screen.getByText('1').closest('span');
+    const completedStep = container.querySelector('ol > li .bg-leaf-600');
+    expect(completedStep).not.toBeNull();
     expect(completedStep).toHaveClass('bg-leaf-600');
     expect(completedStep).toHaveClass('text-white');
   });

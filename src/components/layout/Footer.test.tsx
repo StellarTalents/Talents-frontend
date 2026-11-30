@@ -33,12 +33,12 @@ describe('Footer', () => {
       within(footer).getByText(`© ${new Date().getFullYear()} StellarTalents. All rights reserved.`),
     ).toBeInTheDocument();
 
-    const linkedInLinks = within(footer).getAllByRole('listitem', {
+    const linkedInLinks = within(footer).getAllByRole('link', {
       name: 'Follow StellarTalents on LinkedIn',
     });
     expect(linkedInLinks[0]).toHaveAttribute(
       'href',
-      'https://linkedin.com/company/sorobanlard',
+      'https://linkedin.com/company/stellartalents',
     );
     expect(linkedInLinks[0]).toHaveAttribute('target', '_blank');
     expect(linkedInLinks[0]).toHaveAttribute('rel', 'noopener noreferrer');

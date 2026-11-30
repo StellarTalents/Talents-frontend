@@ -41,7 +41,7 @@ export function StepProgress({ currentStep, onStepClick, className }: StepProgre
                 isCompleted &&
                   'bg-leaf-600 text-white shadow-md shadow-leaf-600/20',
                 isCurrent &&
-                  'bg-sorobanlard-primary text-white shadow-md shadow-sorobanlard-primary/20 ring-2 ring-sorobanlard-primary/30',
+                  'bg-stellartalents-primary text-white shadow-md shadow-stellartalents-primary/20 ring-2 ring-stellartalents-primary/30',
                 isFuture && 'bg-ink-100 text-ink-400',
               )}
               aria-current={isCurrent ? 'step' : undefined}
@@ -65,7 +65,7 @@ export function StepProgress({ currentStep, onStepClick, className }: StepProgre
                     type="button"
                     onClick={() => onStepClick(step.step as CheckoutStep)}
                     aria-label={`Go back to ${step.label}`}
-                    className="cursor-pointer rounded-full focus:outline-none focus:ring-2 focus:ring-sorobanlard-primary focus:ring-offset-2"
+                    className="cursor-pointer rounded-full focus:outline-none focus:ring-2 focus:ring-stellartalents-primary focus:ring-offset-2"
                   >
                     {indicator}
                   </button>
@@ -76,7 +76,7 @@ export function StepProgress({ currentStep, onStepClick, className }: StepProgre
                   className={cn(
                     'mt-1.5 text-[11px] font-medium uppercase tracking-[0.08em] transition-colors duration-300',
                     isCompleted && 'text-leaf-700',
-                    isCurrent && 'text-sorobanlard-primary font-semibold',
+                    isCurrent && 'text-stellartalents-primary font-semibold',
                     isFuture && 'text-ink-400',
                   )}
                 >

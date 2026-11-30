@@ -71,7 +71,7 @@ interface NotificationRowProps {
 function NotificationRow({ notification: n, onRead }: NotificationRowProps) {
   const router = useRouter();
   const href = notificationHref(n);
-  const avatarBg = TYPE_AVATAR_BG[n.type] ?? 'bg-sorobanlard-primary';
+  const avatarBg = TYPE_AVATAR_BG[n.type] ?? 'bg-stellartalents-primary';
 
   function handleClick() {
     if (!n.read) onRead(n.id);
@@ -84,7 +84,7 @@ function NotificationRow({ notification: n, onRead }: NotificationRowProps) {
       onClick={handleClick}
       className={cn(
         'flex w-full items-start gap-3 px-4 py-3 text-left transition-colors',
-        'focus:outline-none focus-visible:ring-2 focus-visible:ring-sorobanlard-primary focus-visible:ring-inset',
+        'focus:outline-none focus-visible:ring-2 focus-visible:ring-stellartalents-primary focus-visible:ring-inset',
         n.read
           ? 'opacity-70 hover:bg-white/5'
           : 'hover:bg-white/10',
@@ -121,7 +121,7 @@ function NotificationRow({ notification: n, onRead }: NotificationRowProps) {
       {/* Unread dot */}
       {!n.read && (
         <span
-          className="mt-1.5 h-2 w-2 flex-shrink-0 rounded-full bg-sorobanlard-primary"
+          className="mt-1.5 h-2 w-2 flex-shrink-0 rounded-full bg-stellartalents-primary"
           aria-hidden="true"
         />
       )}
@@ -188,7 +188,7 @@ export function NotificationDropdown() {
         ref={triggerRef}
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="relative rounded-lg p-2 text-white/80 transition-colors hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-sorobanlard-primary"
+        className="relative rounded-lg p-2 text-white/80 transition-colors hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-stellartalents-primary"
         aria-label={
           unreadCount > 0
             ? `Notifications — ${unreadCount} unread`
@@ -202,7 +202,7 @@ export function NotificationDropdown() {
         {/* Unread badge */}
         {unreadCount > 0 && (
           <span
-            className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-sorobanlard-primary text-[10px] font-bold text-white"
+            className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-stellartalents-primary text-[10px] font-bold text-white"
             aria-hidden="true"
           >
             {unreadCount > 9 ? '9+' : unreadCount}
@@ -228,7 +228,7 @@ export function NotificationDropdown() {
               <button
                 type="button"
                 onClick={markAllRead}
-                className="flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-white/70 transition-colors hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-sorobanlard-primary"
+                className="flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-white/70 transition-colors hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-stellartalents-primary"
               >
                 <CheckCheck className="h-3.5 w-3.5" />
                 Mark all read
@@ -246,7 +246,7 @@ export function NotificationDropdown() {
                 aria-label="Loading notifications"
                 className="flex justify-center py-10"
               >
-                <Loader2 aria-hidden="true" className="h-5 w-5 animate-spin text-sorobanlard-primary" />
+                <Loader2 aria-hidden="true" className="h-5 w-5 animate-spin text-stellartalents-primary" />
               </div>
             ) : error ? (
               /* Error state */
@@ -257,7 +257,7 @@ export function NotificationDropdown() {
                 <button
                   type="button"
                   onClick={() => fetchNotifications()}
-                  className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-sorobanlard-primary px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-sorobanlard-mid focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+                  className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-stellartalents-primary px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-stellartalents-mid focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
                 >
                   Retry
                 </button>
@@ -266,7 +266,7 @@ export function NotificationDropdown() {
               /* Empty state */
               <div className="flex flex-col items-center gap-3 px-4 py-10 text-center">
                 <Bell className="h-8 w-8 text-white/20" />
-                <p className="text-sm text-white/50">You're all caught up!</p>
+                <p className="text-sm text-white/50">You&apos;re all caught up!</p>
                 <p className="text-xs text-white/30">No notifications yet.</p>
               </div>
             ) : (
@@ -303,7 +303,7 @@ export function NotificationDropdown() {
             <Link
               href="/notifications"
               onClick={() => setOpen(false)}
-              className="block text-center text-xs font-medium text-sorobanlard-primary transition-colors hover:text-white focus:outline-none focus-visible:underline"
+              className="block text-center text-xs font-medium text-stellartalents-primary transition-colors hover:text-white focus:outline-none focus-visible:underline"
             >
               View all notifications
             </Link>

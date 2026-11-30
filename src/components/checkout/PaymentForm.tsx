@@ -81,10 +81,10 @@ const ELEMENT_STYLE: StripeElementStyle = {
 };
 
 const FIELD_CLASS =
-  'w-full rounded-lg border border-ink-200 bg-white px-3 py-2.5 text-sm text-ink-900 placeholder:text-ink-500 focus:border-sorobanlard-primary focus:outline-none focus:ring-2 focus:ring-sorobanlard-primary/30 disabled:bg-ink-50 disabled:text-ink-500';
+  'w-full rounded-lg border border-ink-200 bg-white px-3 py-2.5 text-sm text-ink-900 placeholder:text-ink-500 focus:border-stellartalents-primary focus:outline-none focus:ring-2 focus:ring-stellartalents-primary/30 disabled:bg-ink-50 disabled:text-ink-500';
 
 const ELEMENT_WRAPPER_CLASS =
-  'rounded-lg border border-ink-200 bg-white px-3 py-3 transition-colors focus-within:border-sorobanlard-primary focus-within:ring-2 focus-within:ring-sorobanlard-primary/30';
+  'rounded-lg border border-ink-200 bg-white px-3 py-3 transition-colors focus-within:border-stellartalents-primary focus-within:ring-2 focus-within:ring-stellartalents-primary/30';
 
 const EMPTY_BILLING: BillingDetails = {
   name: '',
@@ -273,10 +273,11 @@ export function PaymentForm({
           ).map((option) => (
             <label
               key={option.value}
+              aria-label={option.label}
               className={cn(
                 'flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition-colors',
                 method === option.value
-                  ? 'border-sorobanlard-primary bg-sorobanlard-lilac/50'
+                  ? 'border-stellartalents-primary bg-stellartalents-lilac/50'
                   : 'border-ink-200 hover:bg-ink-50',
               )}
             >
@@ -290,7 +291,7 @@ export function PaymentForm({
                   setFormError(null);
                   setPayPalNotice(null);
                 }}
-                className="mt-1 h-4 w-4 accent-sorobanlard-primary"
+                className="mt-1 h-4 w-4 accent-stellartalents-primary"
               />
               <span>
                 <span className="block text-sm font-semibold text-ink-900">{option.label}</span>

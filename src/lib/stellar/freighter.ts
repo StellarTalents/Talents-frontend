@@ -102,7 +102,7 @@ export async function signTx(xdr: string, networkPassphrase: string): Promise<st
 }
 
 /**
- * Signs a one-operation transaction that stores `nonce` under the `sorobanlard_nonce` data key.
+ * Signs a one-operation transaction that stores `nonce` under the `stellartalents_nonce` data key.
  * This proves the user controls the wallet without submitting anything to the network.
  *
  * Resolves with the signed XDR. Throws if `nonce` is longer than 64 bytes, the limit on a
@@ -120,7 +120,7 @@ export async function signNonce(nonce: string, networkPassphrase: string): Promi
   const dummyAccount = new Account(address, '0');
 
   const tx = new TransactionBuilder(dummyAccount, { fee: BASE_FEE, networkPassphrase })
-    .addOperation(Operation.manageData({ name: 'sorobanlard_nonce', value: Buffer.from(nonce) }))
+    .addOperation(Operation.manageData({ name: 'stellartalents_nonce', value: Buffer.from(nonce) }))
     .setTimeout(30)
     .build();
 

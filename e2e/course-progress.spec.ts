@@ -184,15 +184,22 @@ function makeEnrollment(completedLessonIds: string[] = []) {
 async function seedAuth(page: Page) {
   await page.context().addCookies([
     {
-      name: "sorobanlard_token",
+      name: "stellartalents_token",
       value: "progress-e2e-token",
       url: "http://localhost:3001",
     },
   ]);
   await page.addInitScript(() => {
-    window.localStorage.setItem("sorobanlard_token", "progress-e2e-token");
-    window.localStorage.setItem("sorobanlard_address", "GTESTSTUDENT");
-    window.localStorage.setItem("cookie-consent", "accepted");
+    window.localStorage.setItem("stellartalents_token", "progress-e2e-token");
+    window.localStorage.setItem("stellartalents_address", "GTESTSTUDENT");
+    window.localStorage.setItem(
+      "stellartalents-cookie-consent",
+      JSON.stringify({
+        acceptedAt: Date.now(),
+        preferences: { necessary: true, analytics: false, marketing: false },
+        version: "v1",
+      }),
+    );
   });
 }
 
@@ -369,10 +376,14 @@ async function openLearnPage(page: Page, lessonParam?: string) {
     lessonParam ? `?lesson=${encodeURIComponent(lessonParam)}` : ""
   }`;
   await page.goto(url);
-  // The page loads course + enrollment, then renders the active lesson title.
+  // The app selects the first incomplete lesson, so it may not be lesson one.
   await expect(
-    page.getByRole("heading", { name: /introduction to tailoring/i, level: 1 }),
+    page.getByRole("heading", {
+      name: /introduction to tailoring|basic stitching techniques|pattern cutting/i,
+      level: 1,
+    }),
   ).toBeVisible({ timeout: 10_000 });
+  await expect(page.locator('video')).toBeAttached({ timeout: 10_000 });
 }
 
 // ─── Tests ────────────────────────────────────────────────────────────────────
@@ -452,12 +463,19 @@ test.describe("Learn page – course progress and completion", () => {
   // ── 2. Already-completed state on load ──────────────────────────────────
 
   test.describe("pre-completed lessons on load", () => {
-    test("shows Completed button (disabled) when the active lesson is already done", async ({
+    test("selecting a completed lesson shows its disabled Completed button", async ({
       page,
     }) => {
       // Lesson 1 is already complete at load time.
       await mockLearnApis(page, { completedAtStart: [LESSON_1_ID] });
       await openLearnPage(page);
+
+      // The first incomplete lesson is selected automatically. Selecting the
+      // completed lesson from the curriculum should show its completed state.
+      await page
+        .getByRole("button")
+        .filter({ hasText: /introduction to tailoring/i })
+        .click();
 
       const btn = page.getByRole("button", { name: /completed/i });
       await expect(btn).toBeVisible();
@@ -605,6 +623,10 @@ test.describe("Learn page – course progress and completion", () => {
         completedAfter: [LESSON_1_ID],
       });
       await openLearnPage(page);
+      await page
+        .getByRole("button")
+        .filter({ hasText: /introduction to tailoring/i })
+        .click();
 
       // Page loads with lesson 1 already done → button is Completed and disabled.
       await expect(
@@ -764,16 +786,10 @@ test.describe("Learn page – course progress and completion", () => {
       await mockLearnApis(page, { completedAtStart: [] });
       await openLearnPage(page);
 
-      // Confirm autoplay is enabled by default (localStorage has no key set yet).
-      // Trigger handleVideoEnded by emitting 'ended' on the video element.
-      await page.evaluate(() => {
-        const video = document.querySelector("video");
-        if (video) video.dispatchEvent(new Event("ended"));
-      });
+      await page.locator('video').dispatchEvent('ended', { bubbles: true });
 
-      // The countdown banner has aria-live="polite".
       await expect(
-        page.locator("[aria-live='polite']"),
+        page.locator('[aria-label^="Autoplay next lecture in"]'),
       ).toBeVisible({ timeout: 3_000 });
     });
 
@@ -781,17 +797,14 @@ test.describe("Learn page – course progress and completion", () => {
       await mockLearnApis(page, { completedAtStart: [] });
       await openLearnPage(page);
 
-      await page.evaluate(() => {
-        const video = document.querySelector("video");
-        if (video) video.dispatchEvent(new Event("ended"));
-      });
+      await page.locator('video').dispatchEvent('ended', { bubbles: true });
 
-      const liveRegion = page.locator("[aria-live='polite']");
-      await expect(liveRegion).toBeVisible({ timeout: 3_000 });
+      const countdown = page.locator('[aria-label^="Autoplay next lecture in"]');
+      await expect(countdown).toBeVisible({ timeout: 3_000 });
 
       await page.getByRole("button", { name: /cancel autoplay/i }).click();
 
-      await expect(liveRegion).not.toBeVisible({ timeout: 2_000 });
+      await expect(countdown).not.toBeVisible({ timeout: 2_000 });
     });
 
     test("clicking Play now on the countdown advances to the next lesson", async ({
@@ -800,13 +813,10 @@ test.describe("Learn page – course progress and completion", () => {
       await mockLearnApis(page, { completedAtStart: [] });
       await openLearnPage(page);
 
-      await page.evaluate(() => {
-        const video = document.querySelector("video");
-        if (video) video.dispatchEvent(new Event("ended"));
-      });
+      await page.locator('video').dispatchEvent('ended', { bubbles: true });
 
       await expect(
-        page.locator("[aria-live='polite']"),
+        page.locator('[aria-label^="Autoplay next lecture in"]'),
       ).toBeVisible({ timeout: 3_000 });
 
       await page
@@ -824,22 +834,19 @@ test.describe("Learn page – course progress and completion", () => {
     }) => {
       // Seed localStorage with autoplay disabled before the page loads.
       await page.addInitScript(() => {
-        window.localStorage.setItem("sorobanlard:autoplay", "false");
+        window.localStorage.setItem("stellartalents:autoplay", "false");
       });
 
       await mockLearnApis(page, { completedAtStart: [] });
       await openLearnPage(page);
 
-      await page.evaluate(() => {
-        const video = document.querySelector("video");
-        if (video) video.dispatchEvent(new Event("ended"));
-      });
+      await page.locator('video').dispatchEvent('ended', { bubbles: true });
 
       // Allow a short window for any (incorrect) banner to appear.
       await page.waitForTimeout(500);
 
       await expect(
-        page.locator("[aria-live='polite']"),
+        page.locator('[aria-label^="Autoplay next lecture in"]'),
       ).not.toBeVisible();
     });
   });

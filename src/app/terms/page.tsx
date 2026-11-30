@@ -88,7 +88,7 @@ export default function TermsPage() {
             <section id="overview" className="scroll-mt-24">
               <h2 className="text-2xl font-semibold text-[#26215C]">Overview</h2>
               <p className="text-[#5A5578]">
-                Welcome to StellarTalents. These Terms of Service ("Terms") govern your access to and use of the StellarTalents platform, website, and services (collectively, the "Service"). By accessing or using StellarTalents, you agree to be bound by these Terms. If you do not agree to any part of these Terms, you may not use the Service.
+                Welcome to StellarTalents. These Terms of Service (&quot;Terms&quot;) govern your access to and use of the StellarTalents platform, website, and services (collectively, the &quot;Service&quot;). By accessing or using StellarTalents, you agree to be bound by these Terms. If you do not agree to any part of these Terms, you may not use the Service.
               </p>
               <p className="text-[#5A5578]">
                 StellarTalents is an online learning platform that provides vocational courses in tailoring, makeup artistry, baking, photography, and other practical skills to learners across Africa.
@@ -197,14 +197,14 @@ export default function TermsPage() {
               <div className="mt-4 space-y-2 text-[#5A5578]">
                 <p>
                   <span className="font-semibold">Email:</span>{' '}
-                  <Link href="mailto:support@sorobanlard.app" className="text-[#7F77DD] hover:underline">
-                    support@sorobanlard.app
+                  <Link href="mailto:support@stellartalents.app" className="text-[#7F77DD] hover:underline">
+                    support@stellartalents.app
                   </Link>
                 </p>
                 <p>
                   <span className="font-semibold">Website:</span>{' '}
-                  <Link href="https://sorobanlard.app" className="text-[#7F77DD] hover:underline">
-                    sorobanlard.app
+                  <Link href="https://stellartalents.app" className="text-[#7F77DD] hover:underline">
+                    stellartalents.app
                   </Link>
                 </p>
               </div>

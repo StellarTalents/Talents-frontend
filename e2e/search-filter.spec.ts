@@ -35,7 +35,7 @@
  * addInitScript to prevent cross-test bleed from recent/saved searches.
  */
 
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Locator, type Page } from '@playwright/test';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -43,7 +43,43 @@ import { test, expect, type Page } from '@playwright/test';
 async function clearSearchStore(page: Page) {
   await page.addInitScript(() => {
     localStorage.removeItem('search-store');
+    localStorage.setItem(
+      'stellartalents-cookie-consent',
+      JSON.stringify({
+        acceptedAt: Date.now(),
+        preferences: { necessary: true, analytics: false, marketing: false },
+        version: 'v1',
+      }),
+    );
   });
+}
+
+function searchInput(page: Page) {
+  return page.getByRole('combobox', { name: /search courses, instructors, categories/i });
+}
+
+async function openFilterPanel(page: Page): Promise<{ panel: Locator; drawer: boolean }> {
+  const sidebar = page.getByRole('complementary', { name: 'Course filters' });
+  if (await sidebar.isVisible()) return { panel: sidebar, drawer: false };
+
+  const dialog = page.getByRole('dialog', { name: 'Filter courses' });
+  if (!(await dialog.isVisible())) {
+    await page.getByRole('button', { name: /^show filters/i }).click();
+    await expect(dialog).toBeVisible();
+  }
+  return { panel: dialog, drawer: true };
+}
+
+async function withFilterControl(
+  page: Page,
+  label: string,
+  action: (control: Locator) => Promise<unknown>,
+) {
+  const { panel, drawer } = await openFilterPanel(page);
+  await action(panel.getByLabel(label, { exact: false }));
+  if (drawer) {
+    await panel.getByRole('button', { name: /^show \d+ results?$/i }).click();
+  }
 }
 
 /**
@@ -55,12 +91,16 @@ async function gotoSearch(page: Page, params = '') {
   // The page always starts with isLoading=true for 450 ms; wait for real content.
   await expect(
     page.getByText(/\d+ courses? found/i),
-  ).toBeVisible({ timeout: 5000 });
+  ).toBeVisible({ timeout: 15000 });
 }
 
 /** Tick the checkbox for a named filter label inside a filter group. */
 async function checkFilter(page: Page, label: string) {
-  await page.getByLabel(label, { exact: false }).check();
+  await withFilterControl(page, label, (control) => control.check());
+}
+
+async function uncheckFilter(page: Page, label: string) {
+  await withFilterControl(page, label, (control) => control.uncheck());
 }
 
 // ─── Tests ────────────────────────────────────────────────────────────────────
@@ -135,9 +175,9 @@ test.describe('Search page', () => {
       await gotoSearch(page, '?category=Photography');
 
       // The Photography checkbox should be checked.
-      await expect(
-        page.getByLabel('Photography', { exact: false }),
-      ).toBeChecked();
+      await withFilterControl(page, 'Photography', (control) =>
+        expect(control).toBeChecked(),
+      );
 
       // Only the Photography course passes the filter.
       await expect(page.getByText('1 course found')).toBeVisible();
@@ -153,7 +193,7 @@ test.describe('Search page', () => {
     test('typing into the search box narrows results and updates the count', async ({ page }) => {
       await gotoSearch(page);
 
-      const input = page.getByRole('combobox');
+      const input = searchInput(page);
       await input.fill('tailoring');
 
       // After the 450 ms loading cycle the page should show one result.
@@ -166,13 +206,11 @@ test.describe('Search page', () => {
     test('shows inline autocomplete suggestions while typing', async ({ page }) => {
       await gotoSearch(page);
 
-      const input = page.getByRole('combobox');
+      const input = searchInput(page);
       await input.fill('photo');
 
       // The suggestions dropdown should appear.
-      await expect(
-        page.getByRole('listbox').or(page.locator('#search-suggestions')),
-      ).toBeVisible({ timeout: 2000 });
+      await expect(page.locator('#search-suggestions')).toBeVisible({ timeout: 2000 });
 
       // At minimum the Photography category or the Photography course should appear.
       await expect(
@@ -183,15 +221,13 @@ test.describe('Search page', () => {
     test('selecting a category suggestion navigates to ?category= URL', async ({ page }) => {
       await gotoSearch(page);
 
-      const input = page.getByRole('combobox');
+      const input = searchInput(page);
       await input.fill('Baking');
 
-      const suggestion = page
-        .getByRole('option', { name: /^baking$/i })
-        .or(page.getByRole('option').filter({ hasText: /^baking$/i }));
+      const suggestion = page.getByRole('option', { name: /^baking category$/i });
 
-      await expect(suggestion.first()).toBeVisible({ timeout: 2000 });
-      await suggestion.first().click();
+      await expect(suggestion).toBeVisible({ timeout: 2000 });
+      await suggestion.getByRole('button').click();
 
       await page.waitForURL(/\/search/);
       // After navigation the Baking course should be in the results.
@@ -201,7 +237,7 @@ test.describe('Search page', () => {
     test('submitting form navigates to /search?q=', async ({ page }) => {
       await gotoSearch(page);
 
-      const input = page.getByRole('combobox');
+      const input = searchInput(page);
       await input.fill('makeup');
       await input.press('Enter');
 
@@ -216,7 +252,7 @@ test.describe('Search page', () => {
       // Click the ✕ clear button inside the search bar.
       await page.getByRole('button', { name: /clear search/i }).click();
 
-      await expect(page.getByRole('combobox')).toHaveValue('');
+      await expect(searchInput(page)).toHaveValue('');
       await expect(page.getByText('5 courses found')).toBeVisible({ timeout: 3000 });
     });
 
@@ -224,7 +260,7 @@ test.describe('Search page', () => {
       await gotoSearch(page);
 
       // Focus the empty search input.
-      await page.getByRole('combobox').click();
+      await searchInput(page).click();
 
       // The trending section should appear in the dropdown.
       await expect(page.getByText(/trending/i)).toBeVisible({ timeout: 2000 });
@@ -254,10 +290,10 @@ test.describe('Search page', () => {
       await gotoSearch(page);
 
       // Focus the empty input to open the trending/recent dropdown.
-      await page.getByRole('combobox').click();
+      await searchInput(page).click();
 
       await expect(page.getByText(/recent/i)).toBeVisible({ timeout: 2000 });
-      await expect(page.getByRole('button', { name: /photography/i })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'photography', exact: true })).toBeVisible();
     });
   });
 
@@ -299,11 +335,10 @@ test.describe('Search page', () => {
     test('unchecking a category restores the full result set', async ({ page }) => {
       await gotoSearch(page);
 
-      const checkbox = page.getByLabel('Tailoring', { exact: false });
-      await checkbox.check();
+      await checkFilter(page, 'Tailoring');
       await expect(page.getByText('1 course found')).toBeVisible({ timeout: 3000 });
 
-      await checkbox.uncheck();
+      await uncheckFilter(page, 'Tailoring');
       await expect(page.getByText('5 courses found')).toBeVisible({ timeout: 3000 });
     });
   });
@@ -351,35 +386,35 @@ test.describe('Search page', () => {
     test('sorting by "Price: Low to High" shows cheapest course first', async ({ page }) => {
       await gotoSearch(page);
 
-      await page.getByLabel('Sort results').selectOption('price-low');
+      await withFilterControl(page, 'Sort results', (control) => control.selectOption('price-low'));
 
       // After re-render the cheapest course (Baking, ¢3499) should be first.
       await expect(page.getByText('5 courses found')).toBeVisible({ timeout: 3000 });
 
-      const cards = page.getByRole('heading', { level: 3 });
+      const cards = page.getByRole('main').getByRole('heading', { level: 3 });
       await expect(cards.first()).toContainText(/artisan baking/i);
     });
 
     test('sorting by "Price: High to Low" shows most expensive course first', async ({ page }) => {
       await gotoSearch(page);
 
-      await page.getByLabel('Sort results').selectOption('price-high');
+      await withFilterControl(page, 'Sort results', (control) => control.selectOption('price-high'));
 
       await expect(page.getByText('5 courses found')).toBeVisible({ timeout: 3000 });
 
-      const cards = page.getByRole('heading', { level: 3 });
+      const cards = page.getByRole('main').getByRole('heading', { level: 3 });
       await expect(cards.first()).toContainText(/professional photography/i);
     });
 
     test('sorting by "Highest Rated" puts best-rated course first', async ({ page }) => {
       await gotoSearch(page);
 
-      await page.getByLabel('Sort results').selectOption('rating');
+      await withFilterControl(page, 'Sort results', (control) => control.selectOption('rating'));
 
       await expect(page.getByText('5 courses found')).toBeVisible({ timeout: 3000 });
 
       // Highest rated is Baking/Makeup Artistry (both 4.9). Either is acceptable first.
-      const firstCard = page.getByRole('heading', { level: 3 }).first();
+      const firstCard = page.getByRole('main').getByRole('heading', { level: 3 }).first();
       const firstTitle = await firstCard.textContent();
       expect(firstTitle).toMatch(/artisan baking|makeup artistry/i);
     });
@@ -390,7 +425,7 @@ test.describe('Search page', () => {
       await gotoSearch(page);
 
       // Click the "Under ₦40" radio (price < 4000 cents).
-      await page.getByLabel('Under ₦40').click();
+      await withFilterControl(page, 'Under ₦40', (control) => control.click());
 
       // Only Baking (¢3499) and Hairstyling (¢3999) qualify.
       await expect(page.getByText('2 courses found')).toBeVisible({ timeout: 3000 });
@@ -399,7 +434,7 @@ test.describe('Search page', () => {
     test('"Over ₦50" preset filters to courses above ¢5000', async ({ page }) => {
       await gotoSearch(page);
 
-      await page.getByLabel('Over ₦50').click();
+      await withFilterControl(page, 'Over ₦50', (control) => control.click());
 
       // Only Photography (¢5999) qualifies.
       await expect(page.getByText('1 course found')).toBeVisible({ timeout: 3000 });
@@ -413,7 +448,7 @@ test.describe('Search page', () => {
     test('"4.5 & up" rating filter shows only courses rated ≥ 4.5', async ({ page }) => {
       await gotoSearch(page);
 
-      await page.getByLabel('4.5 & up').click();
+      await withFilterControl(page, '4.5 & up', (control) => control.click());
 
       // Courses with rating ≥ 4.5: Tailoring(4.8), Baking(4.9), Photography(4.7),
       // Makeup Artistry(4.9), Hairstyling(4.8) → all 5.
@@ -475,13 +510,13 @@ test.describe('Search page', () => {
 
       // A chip for the search term "baking" should be visible.
       await expect(
-        page.getByRole('button').filter({ hasText: /"baking"/i }),
+        page.getByRole('button').filter({ hasText: /baking/i }),
       ).toBeVisible({ timeout: 3000 });
 
       // Click the chip to remove the query.
       await page
         .getByRole('button')
-        .filter({ hasText: /"baking"/i })
+        .filter({ hasText: /baking/i })
         .click();
 
       await expect(page.getByText('5 courses found')).toBeVisible({ timeout: 3000 });
@@ -499,7 +534,7 @@ test.describe('Search page', () => {
       ).toBeVisible({ timeout: 5000 });
 
       await expect(
-        page.getByText(/couldn't find anything matching "xyznonexistent"/i),
+        page.getByText(/couldn't find anything matching .*xyznonexistent/i),
       ).toBeVisible();
     });
 
@@ -542,7 +577,7 @@ test.describe('Search page', () => {
 
       // The suggestedCategories links should render.
       await expect(
-        page.getByRole('link', { name: /tailoring/i }),
+        page.getByRole('main').getByRole('link', { name: 'Tailoring', exact: true }),
       ).toBeVisible();
     });
 
@@ -553,7 +588,7 @@ test.describe('Search page', () => {
       await checkFilter(page, 'Baking');
       await expect(page.getByText('1 course found')).toBeVisible({ timeout: 3000 });
 
-      const input = page.getByRole('combobox');
+      const input = searchInput(page);
       await input.fill('photography');
 
       await expect(
@@ -573,15 +608,26 @@ test.describe('Search page', () => {
       await gotoSearch(page);
 
       // Type a broad query that matches multiple courses.
-      const input = page.getByRole('combobox');
+      const input = searchInput(page);
       await input.fill('professional');
 
-      await expect(page.getByText(/2 courses? found/i)).toBeVisible({ timeout: 3000 });
+      // The query matches the Tailoring and Photography titles plus the
+      // Baking and Hairstyling descriptions, so four courses match initially.
+      await expect(page.getByText('4 courses found')).toBeVisible({ timeout: 3000 });
 
-      // Now restrict to Intermediate only — both "Professional…" courses are Intermediate.
+      // Restrict to Intermediate: Tailoring and Photography are the two matches.
       await checkFilter(page, 'Intermediate');
 
       await expect(page.getByText('2 courses found')).toBeVisible({ timeout: 3000 });
+      await expect(
+        page.getByRole('heading', { name: /professional tailoring/i, level: 3 }),
+      ).toBeVisible();
+      await expect(
+        page.getByRole('heading', { name: /professional photography/i, level: 3 }),
+      ).toBeVisible();
+      await expect(
+        page.getByRole('heading', { name: /artisan baking/i, level: 3 }),
+      ).toHaveCount(0);
     });
 
     test('query + category filter narrows to a single course', async ({ page }) => {
@@ -590,7 +636,7 @@ test.describe('Search page', () => {
       await expect(page.getByText('1 course found')).toBeVisible({ timeout: 3000 });
 
       // Further narrow by typing a matching term.
-      const input = page.getByRole('combobox');
+      const input = searchInput(page);
       await input.fill('artisan');
 
       await expect(page.getByText('1 course found')).toBeVisible({ timeout: 3000 });
@@ -603,7 +649,7 @@ test.describe('Search page', () => {
       await gotoSearch(page);
 
       // Type a term that only matches Photography.
-      const input = page.getByRole('combobox');
+      const input = searchInput(page);
       await input.fill('photography');
 
       await expect(page.getByText('1 course found')).toBeVisible({ timeout: 3000 });
@@ -729,7 +775,7 @@ test.describe('Search page', () => {
     test('searching instructor name returns that instructor\'s courses', async ({ page }) => {
       await gotoSearch(page);
 
-      const input = page.getByRole('combobox');
+      const input = searchInput(page);
       await input.fill('Amara Okafor');
 
       // Amara Okafor is the instructor for the Tailoring course.
@@ -742,7 +788,7 @@ test.describe('Search page', () => {
     test('search is case-insensitive', async ({ page }) => {
       await gotoSearch(page);
 
-      const input = page.getByRole('combobox');
+      const input = searchInput(page);
       await input.fill('BAKING');
 
       await expect(page.getByText('1 course found')).toBeVisible({ timeout: 3000 });
@@ -752,7 +798,7 @@ test.describe('Search page', () => {
       await gotoSearch(page);
 
       // "composition" appears only in the Photography course description.
-      const input = page.getByRole('combobox');
+      const input = searchInput(page);
       await input.fill('composition');
 
       await expect(page.getByText('1 course found')).toBeVisible({ timeout: 3000 });

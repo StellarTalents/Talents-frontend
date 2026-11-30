@@ -21,11 +21,44 @@
  */
 
 import { test, expect, type Page } from '@playwright/test';
+import { Keypair, SorobanDataBuilder, xdr } from '@stellar/stellar-sdk';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
 /** A well-formed Stellar public key used as the stub wallet address. */
-const STUB_ADDRESS = 'GBZXN7PIRZGNMHGA7MUUUF4GWPY5AYPGPZEQNLHQGSGDCLDB3RCJXOR';
+const STUB_ADDRESS = 'GA7ECW44Y6OIPFL55UUV6SDZHS3LWVMOIJ43WMYAYTU3RUI6AVY3CVQB';
+
+const accountKey = xdr.LedgerKey.account(new xdr.LedgerKeyAccount({
+  accountId: Keypair.fromPublicKey(STUB_ADDRESS).xdrPublicKey(),
+}));
+const accountEntry = new xdr.AccountEntry({
+  accountId: Keypair.fromPublicKey(STUB_ADDRESS).xdrPublicKey(),
+  balance: xdr.Int64.fromString('1000000000'),
+  seqNum: xdr.SequenceNumber.fromString('100'),
+  numSubEntries: 0,
+  inflationDest: null,
+  flags: 0,
+  homeDomain: '',
+  thresholds: Buffer.from([1, 0, 0, 0]),
+  signers: [],
+  ext: new xdr.AccountEntryExt(0),
+});
+const accountLedgerEntry = new xdr.LedgerEntry({
+  lastModifiedLedgerSeq: 1,
+  data: xdr.LedgerEntryData.account(accountEntry),
+  ext: new xdr.LedgerEntryExt(0),
+});
+const simulatedTransactionData = new SorobanDataBuilder()
+  .setResourceFee(100)
+  .setResources(1000, 1000, 0)
+  .build()
+  .toXDR('base64');
+const successfulResultXdr = new xdr.TransactionResult({
+  feeCharged: xdr.Int64.fromString('100'),
+  result: xdr.TransactionResultResult.txSuccess([]),
+  ext: new xdr.TransactionResultExt(0),
+}).toXDR('base64');
+const successfulMetaXdr = new xdr.TransactionMeta(0, []).toXDR('base64');
 
 /**
  * Stub XDR that the fake extension returns for SUBMIT_TRANSACTION.
@@ -34,8 +67,8 @@ const STUB_ADDRESS = 'GBZXN7PIRZGNMHGA7MUUUF4GWPY5AYPGPZEQNLHQGSGDCLDB3RCJXOR';
 const STUB_SIGNED_XDR = 'AAAAAQAAAAAAAAAA';
 
 /** localStorage / cookie keys used by useAuthStore. */
-const TOKEN_KEY   = 'sorobanlard_token';
-const ADDRESS_KEY = 'sorobanlard_address';
+const TOKEN_KEY   = 'stellartalents_token';
+const ADDRESS_KEY = 'stellartalents_address';
 const STUB_TOKEN  = 'e2e-test-token';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -46,6 +79,15 @@ const STUB_TOKEN  = 'e2e-test-token';
  * it up before any React code runs.
  */
 async function seedAuthState(page: Page) {
+  // Middleware runs before addInitScript, so the cookie must exist on the
+  // initial document request as well as in browser storage.
+  await page.context().addCookies([
+    {
+      name: TOKEN_KEY,
+      value: STUB_TOKEN,
+      url: 'http://localhost:3001',
+    },
+  ]);
   await page.addInitScript(
     ({ tokenKey, addressKey, token, address }) => {
       localStorage.setItem(tokenKey, token);
@@ -124,7 +166,13 @@ async function installFreighterStub(
             break;
 
           case 'SUBMIT_TRANSACTION':
-            response = { ...response, signedTransaction: signedXdr, error: '' };
+            response = rejectAccess
+              ? { ...response, signedTransaction: '', error: 'Transaction was rejected' }
+              : {
+                  ...response,
+                  signedTransaction: (data as any).transactionXdr ?? signedXdr,
+                  error: '',
+                };
             break;
 
           case 'REQUEST_NETWORK':
@@ -151,7 +199,7 @@ async function installFreighterStub(
  */
 async function mockCourseApi(page: Page, courseId: string) {
   // Course data
-  await page.route(`**/api/v1/courses/${courseId}`, async (route) => {
+  await page.route(`**/api/v1/courses/${courseId}*`, async (route) => {
     await route.fulfill({
       status:      200,
       contentType: 'application/json',
@@ -174,7 +222,7 @@ async function mockCourseApi(page: Page, courseId: string) {
   });
 
   // Enrollment check (not yet enrolled)
-  await page.route(`**/api/v1/enrollments/${courseId}`, async (route) => {
+  await page.route(`**/api/v1/enrollments/${courseId}*`, async (route) => {
     await route.fulfill({ status: 404, contentType: 'application/json', body: '{}' });
   });
 
@@ -192,7 +240,7 @@ async function mockCourseApi(page: Page, courseId: string) {
   });
 
   // Current user (called by some layouts)
-  await page.route('**/api/v1/users/me', async (route) => {
+  await page.route('**/api/v1/users/me*', async (route) => {
     await route.fulfill({
       status:      200,
       contentType: 'application/json',
@@ -212,9 +260,82 @@ async function mockCourseApi(page: Page, courseId: string) {
     });
   });
 
-  // Stellar RPC – prevent real network calls during contract simulation
-  await page.route('**/soroban-rpc**', async (route) => {
-    await route.fulfill({ status: 200, contentType: 'application/json', body: '{}' });
+  await mockSorobanRpc(page);
+}
+
+async function mockSorobanRpc(page: Page) {
+  let submittedEnvelopeXdr = '';
+
+  await page.route('**/*', async (route) => {
+    const requestBody = route.request().postData() ?? '';
+    let request: { id?: number; method?: string; params?: Record<string, unknown> };
+    try {
+      request = JSON.parse(requestBody);
+    } catch {
+      await route.fallback();
+      return;
+    }
+
+    const { id = 1, method, params = {} } = request;
+    let result: Record<string, unknown>;
+
+    switch (method) {
+      case 'getLedgerEntries':
+        result = {
+          latestLedger: 1000,
+          entries: [{
+            key: accountKey.toXDR('base64'),
+            xdr: accountLedgerEntry.data().toXDR('base64'),
+            lastModifiedLedgerSeq: 1,
+          }],
+        };
+        break;
+      case 'simulateTransaction':
+        result = {
+          id: String(id),
+          latestLedger: 1000,
+          transactionData: simulatedTransactionData,
+          minResourceFee: '100',
+          cost: { cpuInsns: '1000', memBytes: '1000' },
+          events: [],
+          results: [{ xdr: xdr.ScVal.scvVoid().toXDR('base64'), auth: [] }],
+        };
+        break;
+      case 'sendTransaction':
+        submittedEnvelopeXdr = String(params.transaction ?? '');
+        result = {
+          status: 'PENDING',
+          hash: 'abc123deadbeef',
+          latestLedger: 1000,
+          latestLedgerCloseTime: 0,
+        };
+        break;
+      case 'getTransaction':
+        result = {
+          status: 'SUCCESS',
+          latestLedger: 1001,
+          latestLedgerCloseTime: 0,
+          oldestLedger: 1,
+          oldestLedgerCloseTime: 0,
+          ledger: 1001,
+          createdAt: '2026-11-30T00:00:00Z',
+          applicationOrder: 1,
+          feeBump: false,
+          envelopeXdr: submittedEnvelopeXdr,
+          resultXdr: successfulResultXdr,
+          resultMetaXdr: successfulMetaXdr,
+        };
+        break;
+      default:
+        await route.fallback();
+        return;
+    }
+
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ jsonrpc: '2.0', id, result }),
+    });
   });
 }
 
@@ -238,20 +359,13 @@ test.describe('Freighter wallet connect / disconnect flow', () => {
      * This test verifies that an unauthenticated user (no extension, no
      * stored session) sees a "Sign in to enroll" prompt.
      */
-    test('unauthenticated visitor sees sign-in prompt instead of enroll button', async ({ page }) => {
+    test('unauthenticated visitor is redirected to sign in before enrollment', async ({ page }) => {
       // No auth seeded, no Freighter stub – pure blank-slate browser.
       await mockCourseApi(page, COURSE_ID);
 
       await page.goto(COURSE_PAGE);
-      await page.waitForLoadState('networkidle');
-
-      // The enroll button for a signed-in wallet user must NOT be present.
-      await expect(page.getByRole('button', { name: /enroll for/i })).not.toBeVisible();
-
-      // A link or button directing the user to sign in must be visible.
-      await expect(
-        page.getByRole('link', { name: /sign in to enroll/i }),
-      ).toBeVisible();
+      await expect(page).toHaveURL(/\/login\?callbackUrl=%2Fdashboard%2Fcourses%2Fcourse-stellar-101/);
+      await expect(page.getByRole('heading', { name: /welcome back/i })).toBeVisible();
     });
 
     /**
@@ -296,62 +410,6 @@ test.describe('Freighter wallet connect / disconnect flow', () => {
       await installFreighterStub(page);
       await mockCourseApi(page, COURSE_ID);
 
-      // Intercept the Soroban RPC so we can return a canned success response
-      // without hitting the real testnet.
-      let rpcCallCount = 0;
-      await page.route('**/*', async (route) => {
-        const url = route.request().url();
-        const body = route.request().postData() ?? '';
-
-        if (!url.includes('soroban') && !body.includes('"getAccount"') && !body.includes('"simulateTransaction"') && !body.includes('"sendTransaction"') && !body.includes('"getTransaction"')) {
-          await route.continue();
-          return;
-        }
-
-        rpcCallCount++;
-        // Provide minimal valid Soroban RPC responses for each call stage.
-        const bodyJson = (() => { try { return JSON.parse(body); } catch { return {}; } })();
-        const method: string = bodyJson?.method ?? '';
-
-        if (method === 'getAccount') {
-          await route.fulfill({
-            status: 200, contentType: 'application/json',
-            body: JSON.stringify({
-              id: STUB_ADDRESS, sequence: '100',
-              balances: [{ balance: '1000.0000000', asset_type: 'native' }],
-            }),
-          });
-        } else if (method === 'simulateTransaction') {
-          await route.fulfill({
-            status: 200, contentType: 'application/json',
-            body: JSON.stringify({
-              id: 1, result: {
-                results: [{ xdr: 'AAAAAA==' }],
-                cost: { cpuInsns: '0', memBytes: '0' },
-                footprint: 'AAAAAAAAAAA=',
-                latestLedger: 1000,
-              },
-            }),
-          });
-        } else if (method === 'sendTransaction') {
-          await route.fulfill({
-            status: 200, contentType: 'application/json',
-            body: JSON.stringify({
-              id: 1, result: { status: 'PENDING', hash: 'abc123deadbeef' },
-            }),
-          });
-        } else if (method === 'getTransaction') {
-          await route.fulfill({
-            status: 200, contentType: 'application/json',
-            body: JSON.stringify({
-              id: 1, result: { status: 'SUCCESS', ledger: 1001 },
-            }),
-          });
-        } else {
-          await route.continue();
-        }
-      });
-
       await page.goto(COURSE_PAGE);
       await page.waitForLoadState('networkidle');
 
@@ -363,9 +421,9 @@ test.describe('Freighter wallet connect / disconnect flow', () => {
       await enrollBtn.click();
 
       // The button should transition to a loading/signing state.
-      await expect(
-        page.getByText(/signing payment in freighter|processing/i),
-      ).toBeVisible({ timeout: 5000 });
+      await expect(page).toHaveURL(new RegExp(`/dashboard/courses/${COURSE_ID}/learn$`), {
+        timeout: 15000,
+      });
     });
 
     /**
@@ -383,8 +441,8 @@ test.describe('Freighter wallet connect / disconnect flow', () => {
 
       // The authenticated TopBar/Header renders the wallet address or user name.
       // After seeding auth with STUB_ADDRESS, at least one of them must appear.
-      const shortAddr = `${STUB_ADDRESS.slice(0, 4)}…${STUB_ADDRESS.slice(-4)}`;
-      const headerAddressOrName = page.getByText(new RegExp(`Test User|${shortAddr}`, 'i'));
+      const shortAddr = `${STUB_ADDRESS.slice(0, 5)}...${STUB_ADDRESS.slice(-4)}`;
+      const headerAddressOrName = page.getByText(shortAddr, { exact: true });
       await expect(headerAddressOrName.first()).toBeVisible();
     });
   });
@@ -398,9 +456,9 @@ test.describe('Freighter wallet connect / disconnect flow', () => {
      * and the calling component should surface an error message rather than
      * navigating away.
      */
-    test('enroll button shows error when wallet access is declined', async ({ page }) => {
+    test('enroll button shows an error when wallet signing is rejected', async ({ page }) => {
       await seedAuthState(page);
-      // Extension is present but requestAccess returns an error.
+      // Extension is present but signing the transaction is rejected.
       await installFreighterStub(page, { rejectAccess: true });
       await mockCourseApi(page, COURSE_ID);
 
@@ -413,9 +471,9 @@ test.describe('Freighter wallet connect / disconnect flow', () => {
 
       // The component should show an inline error – the exact text comes from
       // the catch block in dashboard/courses/[id]/page.tsx.
-      await expect(
-        page.getByText(/user declined access|enrollment failed|please try again/i),
-      ).toBeVisible({ timeout: 8000 });
+      await expect(page.getByTestId('rejected-error')).toContainText(/rejected|declined/i, {
+        timeout: 8000,
+      });
 
       // The page must not have navigated away.
       expect(page.url()).toContain(COURSE_ID);
@@ -441,39 +499,9 @@ test.describe('Freighter wallet connect / disconnect flow', () => {
       // Confirm we are in the authenticated state.
       await expect(page.getByRole('button', { name: /enroll for/i })).toBeVisible();
 
-      // Trigger logout via the header.  The Header component renders a
-      // "Log out" button inside the user-menu dropdown.
-      //
-      // Open the user-menu.  TopBar shows a link to /dashboard/courses; the
-      // main Header has an avatar button.  Try both locators.
-      const avatarBtn = page.getByRole('button', { name: /user menu/i });
-      if (await avatarBtn.isVisible({ timeout: 2000 }).catch(() => false)) {
-        await avatarBtn.click();
-        const logoutBtn = page.getByRole('menuitem', { name: /log out/i });
-        if (await logoutBtn.isVisible({ timeout: 2000 }).catch(() => false)) {
-          await logoutBtn.click();
-        }
-      }
-
-      // Whether or not the UI exposes a logout button on this page, we can
-      // also exercise logout by clearing storage directly (simulating a tab
-      // reload after the token expires).
-      await page.evaluate(({ tokenKey, addressKey }) => {
-        localStorage.removeItem(tokenKey);
-        localStorage.removeItem(addressKey);
-        document.cookie = `${tokenKey}=; path=/; max-age=0`;
-      }, { tokenKey: TOKEN_KEY, addressKey: ADDRESS_KEY });
-
-      // Reload to let the store rehydrate without the cleared credentials.
-      await page.reload();
-      await page.waitForLoadState('networkidle');
-
-      // After logout the page must show the guest CTA, not the enroll button.
-      await expect(
-        page.getByRole('link', { name: /sign in to enroll/i }),
-      ).toBeVisible({ timeout: 10000 });
-
-      await expect(page.getByRole('button', { name: /enroll for/i })).not.toBeVisible();
+      await page.getByRole('button', { name: /sign out/i }).click();
+      await expect(page.getByRole('link', { name: /sign in to enroll/i })).toBeVisible();
+      await expect(page.getByText(STUB_ADDRESS)).not.toBeVisible();
     });
 
     /**
@@ -499,8 +527,9 @@ test.describe('Freighter wallet connect / disconnect flow', () => {
       await page.reload();
       await page.waitForLoadState('networkidle');
 
-      // The header should now render Login / Signup links for guest users.
-      await expect(page.getByRole('link', { name: /log in|login/i }).first()).toBeVisible();
+      // Protected course pages redirect to the login form after auth clears.
+      await expect(page).toHaveURL(/\/login\?callbackUrl=%2Fdashboard%2Fcourses%2Fcourse-stellar-101/);
+      await expect(page.getByRole('heading', { name: /welcome back/i })).toBeVisible();
 
       // No wallet-specific text should appear.
       const shortAddr = `${STUB_ADDRESS.slice(0, 4)}`;

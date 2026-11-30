@@ -1,38 +1,39 @@
-import { render, screen, fireEvent } from '@testing-library/react';
-import { describe, it, expect, vi } from 'vitest';
+import { createRef } from 'react';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 import { KeyboardShortcutsModal } from './KeyboardShortcutsModal';
+
+function renderModal(isOpen: boolean, onClose = vi.fn()) {
+  return render(
+    <KeyboardShortcutsModal isOpen={isOpen} onClose={onClose} triggerRef={createRef<HTMLElement>()} />,
+  );
+}
 
 describe('KeyboardShortcutsModal', () => {
   it('renders nothing when closed', () => {
-    const { container } = render(
-      <KeyboardShortcutsModal open={false} onClose={vi.fn()} />
-    );
+    const { container } = renderModal(false);
     expect(container).toBeEmptyDOMElement();
   });
 
-  it('renders the modal with a heading when open', () => {
-    render(<KeyboardShortcutsModal open={true} onClose={vi.fn()} />);
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
-    expect(screen.getByText(/keyboard shortcuts/i)).toBeInTheDocument();
+  it('shows the keyboard shortcuts dialog when open', () => {
+    renderModal(true);
+    expect(screen.getByRole('dialog', { name: 'Keyboard Shortcuts' })).toBeInTheDocument();
+    expect(screen.getByText('Play / Pause video')).toBeInTheDocument();
+    expect(screen.getByText('Toggle Fullscreen')).toBeInTheDocument();
   });
 
-  it('lists the available shortcuts when open', () => {
-    render(<KeyboardShortcutsModal open={true} onClose={vi.fn()} />);
-    expect(screen.getByText(/search/i)).toBeInTheDocument();
-    expect(screen.getByText(/close/i)).toBeInTheDocument();
-  });
-
-  it('calls onClose when the close button is clicked', () => {
+  it('closes from either close control', () => {
     const onClose = vi.fn();
-    render(<KeyboardShortcutsModal open={true} onClose={onClose} />);
-    fireEvent.click(screen.getByRole('button', { name: /close/i }));
-    expect(onClose).toHaveBeenCalledTimes(1);
+    renderModal(true, onClose);
+    fireEvent.click(screen.getByRole('button', { name: 'Close modal' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(onClose).toHaveBeenCalledTimes(2);
   });
 
-  it('calls onClose when Escape is pressed', () => {
+  it('closes when Escape is pressed', () => {
     const onClose = vi.fn();
-    render(<KeyboardShortcutsModal open={true} onClose={onClose} />);
+    renderModal(true, onClose);
     fireEvent.keyDown(document, { key: 'Escape' });
-    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onClose).toHaveBeenCalledOnce();
   });
 });

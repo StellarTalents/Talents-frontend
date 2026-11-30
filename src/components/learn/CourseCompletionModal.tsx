@@ -72,7 +72,7 @@ export default function CourseCompletionModal({
 
   const shareUrl = typeof window !== 'undefined'
     ? `${window.location.origin}/courses/${courseId}`
-    : `https://sorobanlard.app/courses/${courseId}`;
+    : `https://stellartalents.app/courses/${courseId}`;
   const shareText = `I just completed ${courseTitle} on StellarTalents! #StellarTalents`;
 
   return (

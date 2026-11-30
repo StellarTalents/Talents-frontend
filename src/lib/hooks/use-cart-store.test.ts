@@ -464,7 +464,7 @@ describe('useCartStore', () => {
       });
 
       // The persist middleware should have written to localStorage
-      const raw = localStorage.getItem('sorobanlard_cart');
+      const raw = localStorage.getItem('stellartalents_cart');
       expect(raw).not.toBeNull();
       const parsed = JSON.parse(raw!);
       expect(parsed.state.items).toHaveLength(2);
@@ -488,9 +488,9 @@ describe('useCartStore', () => {
       // Phase 2 — simulate a hard refresh: the in-memory store is destroyed
       // but localStorage survives.  Save the persisted snapshot, wipe memory,
       // then restore localStorage so rehydrate can read the original data.
-      const snapshot = localStorage.getItem('sorobanlard_cart');
+      const snapshot = localStorage.getItem('stellartalents_cart');
       useCartStore.setState({ items: [] });
-      localStorage.setItem('sorobanlard_cart', snapshot!);
+      localStorage.setItem('stellartalents_cart', snapshot!);
       await useCartStore.persist.rehydrate();
 
       // Phase 3 — the cart should be restored from localStorage
@@ -522,9 +522,9 @@ describe('useCartStore', () => {
       expect(result.current.items).toHaveLength(2);
 
       // Simulate refresh: save snapshot, wipe memory, restore storage, rehydrate
-      const snapshot = localStorage.getItem('sorobanlard_cart');
+      const snapshot = localStorage.getItem('stellartalents_cart');
       useCartStore.setState({ items: [] });
-      localStorage.setItem('sorobanlard_cart', snapshot!);
+      localStorage.setItem('stellartalents_cart', snapshot!);
       await useCartStore.persist.rehydrate();
 
       const { result: afterRefresh } = renderHook(() => useCartStore());
@@ -549,9 +549,9 @@ describe('useCartStore', () => {
       });
 
       // Simulate refresh: save snapshot, wipe memory, restore storage, rehydrate
-      const snapshot = localStorage.getItem('sorobanlard_cart');
+      const snapshot = localStorage.getItem('stellartalents_cart');
       useCartStore.setState({ items: [] });
-      localStorage.setItem('sorobanlard_cart', snapshot!);
+      localStorage.setItem('stellartalents_cart', snapshot!);
       await useCartStore.persist.rehydrate();
 
       const { result: afterRefresh } = renderHook(() => useCartStore());
@@ -565,7 +565,7 @@ describe('useCartStore', () => {
         result.current.addItem(mockCourse1);
       });
 
-      const raw = localStorage.getItem('sorobanlard_cart');
+      const raw = localStorage.getItem('stellartalents_cart');
       expect(raw).not.toBeNull();
       const parsed = JSON.parse(raw!);
       // partialize should keep only items
@@ -596,9 +596,9 @@ describe('useCartStore', () => {
       expect(session1.current.getTotalPrice()).toBe(129.98);
 
       // Simulate hard refresh: save snapshot, wipe memory, restore storage, rehydrate
-      const snapshot = localStorage.getItem('sorobanlard_cart');
+      const snapshot = localStorage.getItem('stellartalents_cart');
       useCartStore.setState({ items: [] });
-      localStorage.setItem('sorobanlard_cart', snapshot!);
+      localStorage.setItem('stellartalents_cart', snapshot!);
       await useCartStore.persist.rehydrate();
 
       // After refresh, the cart should be fully restored

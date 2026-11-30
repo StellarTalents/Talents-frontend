@@ -52,7 +52,7 @@ export function CheckoutContent() {
       <div className="space-y-8">
         <StepProgress currentStep={currentStep} className="max-w-xl mx-auto" />
         <div className="flex items-center justify-center py-20">
-          <span className="h-2.5 w-2.5 rounded-full bg-sorobanlard-primary animate-pulse" />
+          <span className="h-2.5 w-2.5 rounded-full bg-stellartalents-primary animate-pulse" />
           <span className="ml-3 text-sm text-ink-500">Loading your cart…</span>
         </div>
       </div>
@@ -119,7 +119,7 @@ export function CheckoutContent() {
 
               <div className="mt-4 flex items-center justify-between">
                 <span className="text-sm font-semibold text-ink-900">Total</span>
-                <span className="text-xl font-bold text-sorobanlard-primary">{formatUsdc(total)}</span>
+                <span className="text-xl font-bold text-stellartalents-primary">{formatUsdc(total)}</span>
               </div>
             </div>
           </aside>

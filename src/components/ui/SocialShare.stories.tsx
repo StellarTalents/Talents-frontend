@@ -28,7 +28,7 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   args: {
     courseTitle: 'Advanced React Patterns',
-    url: 'https://sorobanlard.com/courses/advanced-react-patterns',
+    url: 'https://stellartalents.com/courses/advanced-react-patterns',
     variant: 'label',
     size: 'md',
   },
@@ -37,7 +37,7 @@ export const Default: Story = {
 export const WithThumbnail: Story = {
   args: {
     courseTitle: 'Advanced React Patterns',
-    url: 'https://sorobanlard.com/courses/advanced-react-patterns',
+    url: 'https://stellartalents.com/courses/advanced-react-patterns',
     thumbnailUrl: 'https://images.unsplash.com/photo-1633356122544-f134324a6cee?w=320&h=180&fit=crop',
     variant: 'label',
     size: 'md',
@@ -48,7 +48,7 @@ export const WithoutThumbnail: Story = {
   name: 'Without Thumbnail (fallback)',
   args: {
     courseTitle: 'Photography Essentials',
-    url: 'https://sorobanlard.com/courses/photography-essentials',
+    url: 'https://stellartalents.com/courses/photography-essentials',
     thumbnailUrl: undefined,
     variant: 'label',
     size: 'md',
@@ -58,7 +58,7 @@ export const WithoutThumbnail: Story = {
 export const IconOnly: Story = {
   args: {
     courseTitle: 'Advanced React Patterns',
-    url: 'https://sorobanlard.com/courses/advanced-react-patterns',
+    url: 'https://stellartalents.com/courses/advanced-react-patterns',
     variant: 'icon',
     size: 'md',
   },
@@ -67,7 +67,7 @@ export const IconOnly: Story = {
 export const Small: Story = {
   args: {
     courseTitle: 'Web Design Fundamentals',
-    url: 'https://sorobanlard.com/courses/web-design',
+    url: 'https://stellartalents.com/courses/web-design',
     variant: 'label',
     size: 'sm',
   },
@@ -76,7 +76,7 @@ export const Small: Story = {
 export const Large: Story = {
   args: {
     courseTitle: 'Full-Stack Development',
-    url: 'https://sorobanlard.com/courses/full-stack',
+    url: 'https://stellartalents.com/courses/full-stack',
     thumbnailUrl: 'https://images.unsplash.com/photo-1587620962725-abab7fe55159?w=320&h=180&fit=crop',
     variant: 'label',
     size: 'lg',
@@ -86,7 +86,7 @@ export const Large: Story = {
 export const CertificateShare: Story = {
   args: {
     courseTitle: 'Photography Essentials',
-    url: 'https://sorobanlard.com/certificates/cert-12345',
+    url: 'https://stellartalents.com/certificates/cert-12345',
     thumbnailUrl: 'https://images.unsplash.com/photo-1452780212940-6f5c0d14d848?w=320&h=180&fit=crop',
     variant: 'label',
     size: 'md',
@@ -96,7 +96,7 @@ export const CertificateShare: Story = {
 export const InlineIcons: Story = {
   args: {
     courseTitle: 'UI/UX Design',
-    url: 'https://sorobanlard.com/courses/ui-ux-design',
+    url: 'https://stellartalents.com/courses/ui-ux-design',
     variant: 'icon',
     size: 'lg',
   },

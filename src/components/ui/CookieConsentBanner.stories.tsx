@@ -35,7 +35,7 @@ export const Default: Story = {
     () => {
       // Clear localStorage to ensure banner shows
       if (typeof window !== 'undefined') {
-        localStorage.removeItem('sorobanlard-cookie-consent');
+        localStorage.removeItem('stellartalents-cookie-consent');
       }
       return <CookieConsentBanner />;
     },

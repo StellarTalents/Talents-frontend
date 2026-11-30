@@ -124,7 +124,7 @@ describe('VideoControls', () => {
     render(<VideoControls {...makeProps({ videoQualities, onQualityChange })} />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Video quality' }));
-    fireEvent.click(screen.getByRole('option', { name: /720p/ }));
+    fireEvent.click(screen.getByRole('button', { name: '720p' }));
 
     expect(onQualityChange).toHaveBeenCalledWith('720p');
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument();

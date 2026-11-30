@@ -1,32 +1,45 @@
-import { render, screen, fireEvent } from '@testing-library/react';
-import { describe, it, expect, vi } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 import { EmptyResults } from './EmptyResults';
 
+const defaultProps = {
+  query: '',
+  suggestionDictionary: ['react', 'photography'],
+  suggestedCategories: [],
+  hasActiveFilters: false,
+  onSuggestionSelect: vi.fn(),
+  onClearFilters: vi.fn(),
+};
+
 describe('EmptyResults', () => {
-  it('renders the default empty state message', () => {
-    render(<EmptyResults />);
-    expect(screen.getByText(/no results found/i)).toBeInTheDocument();
+  it('explains that no courses match the current filters', () => {
+    render(<EmptyResults {...defaultProps} />);
+    expect(screen.getByRole('heading', { name: 'No courses found' })).toBeInTheDocument();
+    expect(screen.getByText('No courses match your current filters.')).toBeInTheDocument();
   });
 
-  it('renders a custom message when provided', () => {
-    render(<EmptyResults message="Nothing matches your filters" />);
-    expect(screen.getByText(/nothing matches your filters/i)).toBeInTheDocument();
+  it('includes the submitted query in the empty state', () => {
+    render(<EmptyResults {...defaultProps} query="unknown topic" />);
+    expect(screen.getByText(/unknown topic/)).toBeInTheDocument();
   });
 
-  it('renders a reset button when onReset is provided', () => {
-    render(<EmptyResults onReset={vi.fn()} />);
-    expect(screen.getByRole('button', { name: /reset/i })).toBeInTheDocument();
+  it('offers a spelling suggestion when a close search term exists', () => {
+    render(<EmptyResults {...defaultProps} query="recat" />);
+    expect(screen.getByRole('button', { name: 'react' })).toBeInTheDocument();
   });
 
-  it('does not render a reset button when onReset is omitted', () => {
-    render(<EmptyResults />);
-    expect(screen.queryByRole('button', { name: /reset/i })).not.toBeInTheDocument();
+  it('offers popular category links when provided', () => {
+    render(<EmptyResults {...defaultProps} suggestedCategories={['Photography']} />);
+    expect(screen.getByRole('link', { name: 'Photography' })).toHaveAttribute(
+      'href',
+      '/search?category=Photography',
+    );
   });
 
-  it('calls onReset when the reset button is clicked', () => {
-    const onReset = vi.fn();
-    render(<EmptyResults onReset={onReset} />);
-    fireEvent.click(screen.getByRole('button', { name: /reset/i }));
-    expect(onReset).toHaveBeenCalledTimes(1);
+  it('clears active filters when requested', () => {
+    const onClearFilters = vi.fn();
+    render(<EmptyResults {...defaultProps} hasActiveFilters onClearFilters={onClearFilters} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Clear all filters' }));
+    expect(onClearFilters).toHaveBeenCalledOnce();
   });
 });

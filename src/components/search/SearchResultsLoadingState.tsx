@@ -5,7 +5,7 @@ export function ResultsCountSkeleton() {
   return (
     <span
       data-testid="results-count-skeleton"
-      className="inline-block h-5 w-24 rounded bg-sorobanlard-lilac animate-pulse"
+      className="inline-block h-5 w-24 rounded bg-stellartalents-lilac animate-pulse"
     />
   );
 }
@@ -14,27 +14,27 @@ export function FilterSidebarSkeleton() {
   return (
     <div data-testid="filter-sidebar-skeleton" className="space-y-6">
       <div className="flex items-center justify-between lg:hidden mb-4">
-        <div className="h-6 w-24 rounded bg-sorobanlard-lilac animate-pulse" />
-        <div className="h-6 w-6 rounded bg-sorobanlard-lilac animate-pulse" />
+        <div className="h-6 w-24 rounded bg-stellartalents-lilac animate-pulse" />
+        <div className="h-6 w-6 rounded bg-stellartalents-lilac animate-pulse" />
       </div>
 
       <div className="space-y-3">
-        <div className="h-4 w-24 rounded bg-sorobanlard-lilac animate-pulse" />
+        <div className="h-4 w-24 rounded bg-stellartalents-lilac animate-pulse" />
         <div className="h-10 w-full rounded-lg border border-ink-100 bg-white animate-pulse" />
       </div>
 
       <div className="space-y-3">
-        <div className="h-4 w-28 rounded bg-sorobanlard-lilac animate-pulse" />
+        <div className="h-4 w-28 rounded bg-stellartalents-lilac animate-pulse" />
         {Array.from({ length: 4 }).map((_, index) => (
           <div key={index} className="flex items-center gap-2">
-            <div className="h-4 w-4 rounded bg-sorobanlard-lilac animate-pulse" />
-            <div className="h-4 flex-1 rounded bg-sorobanlard-lilac animate-pulse" />
-            <div className="h-4 w-6 rounded bg-sorobanlard-lilac animate-pulse" />
+            <div className="h-4 w-4 rounded bg-stellartalents-lilac animate-pulse" />
+            <div className="h-4 flex-1 rounded bg-stellartalents-lilac animate-pulse" />
+            <div className="h-4 w-6 rounded bg-stellartalents-lilac animate-pulse" />
           </div>
         ))}
       </div>
 
-      <div className="h-11 w-full rounded-lg bg-sorobanlard-lilac animate-pulse" />
+      <div className="h-11 w-full rounded-lg bg-stellartalents-lilac animate-pulse" />
     </div>
   );
 }

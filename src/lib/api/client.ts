@@ -10,7 +10,7 @@ export const apiClient = axios.create({
 // ─── Request interceptor: attach auth token ───────────────────────────────
 apiClient.interceptors.request.use((config) => {
   if (typeof window !== 'undefined') {
-    const token = localStorage.getItem('sorobanlard_token');
+    const token = localStorage.getItem('stellartalents_token');
     if (token) config.headers.Authorization = `Bearer ${token}`;
   }
   return config;
@@ -63,8 +63,9 @@ apiClient.interceptors.response.use(
     }
 
     // Redirect to login on 401 (only after retries are exhausted / not retryable)
-    if (err.response?.status === 401 && typeof window !== 'undefined') {
-      localStorage.removeItem('sorobanlard_token');
+    const isAuthRequest = config?.url?.startsWith('/auth/') ?? false;
+    if (err.response?.status === 401 && typeof window !== 'undefined' && !isAuthRequest) {
+      localStorage.removeItem('stellartalents_token');
       window.location.href = '/login';
     }
 

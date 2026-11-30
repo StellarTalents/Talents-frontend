@@ -54,7 +54,9 @@ describe('StudentTable', () => {
   it('renders rows with student data', () => {
     render(<StudentTable {...baseProps} rows={[makeRow()]} />);
     expect(screen.getByText('Alice Anderson')).toBeInTheDocument();
-    expect(screen.getByText('Intro to Soroban')).toBeInTheDocument();
+    const studentRow = screen.getAllByRole('row').find((row) => row.textContent?.includes('Alice Anderson'));
+    expect(studentRow).toBeDefined();
+    expect(within(studentRow!).getByText('Intro to Soroban')).toBeInTheDocument();
   });
 
   it('renders course filter options and calls onCourseFilter on change', () => {

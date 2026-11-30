@@ -3,6 +3,10 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { CourseCarousel } from './CourseCarousel';
 import type { Course } from '@/types';
 
+vi.mock('next/link', () => ({
+  default: ({ href, children, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement>) => <a href={href} {...props}>{children}</a>,
+}));
+
 // Mock next/navigation's useRouter — the hover-prefetch hook calls router.prefetch()
 const mockPrefetch = vi.fn();
 
@@ -35,7 +39,7 @@ vi.mock('@/lib/utils', () => ({
   cn: (...args: string[]) => args.filter(Boolean).join(' '),
   courseTotalMins: vi.fn((mins: number) => Math.floor(mins / 60)),
   formatUsdc: vi.fn((price: number) => `$${price.toFixed(2)}`),
-  levelChip: vi.fn(() => 'bg-sorobanlard-lilac text-sorobanlard-deep px-2 py-1 text-xs rounded'),
+  levelChip: vi.fn(() => 'bg-stellartalents-lilac text-stellartalents-deep px-2 py-1 text-xs rounded'),
 }));
 
 const makeCourse = (id: string, title: string): Course => ({
@@ -64,6 +68,9 @@ const courses: Course[] = [
   makeCourse('course-3', 'Testing with Vitest'),
 ];
 
+const renderCarousel = (props: Partial<React.ComponentProps<typeof CourseCarousel>> = {}) =>
+  render(<CourseCarousel title="Featured courses" seeAllHref="/courses" courses={courses} {...props} />);
+
 // jsdom does not implement window.matchMedia — stub it so the hover-prefetch
 // hook can detect pointer devices.
 const originalMatchMedia = window.matchMedia;
@@ -85,6 +92,8 @@ describe('CourseCarousel', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     stubMatchMedia(true);
+    Object.defineProperty(HTMLElement.prototype, 'scrollTo', { configurable: true, value: vi.fn() });
+    Object.defineProperty(HTMLElement.prototype, 'scrollBy', { configurable: true, value: vi.fn() });
   });
 
   afterEach(() => {
@@ -93,48 +102,48 @@ describe('CourseCarousel', () => {
 
   describe('Populated state', () => {
     it('renders a card for each course', () => {
-      render(<CourseCarousel courses={courses} />);
+      renderCarousel();
       courses.forEach((course) => {
         expect(screen.getByText(course.title)).toBeInTheDocument();
       });
     });
 
     it('renders the section heading when a title is provided', () => {
-      render(<CourseCarousel courses={courses} title="Popular courses" />);
+      renderCarousel({ title: 'Popular courses' });
       expect(screen.getByText(/popular courses/i)).toBeInTheDocument();
     });
 
     it('links each card to its course detail page', () => {
-      render(<CourseCarousel courses={courses} />);
-      const links = screen.getAllByRole('link');
-      expect(links.length).toBeGreaterThanOrEqual(courses.length);
-      expect(links[0]).toHaveAttribute('href', `/dashboard/courses/${courses[0].id}`);
+      renderCarousel();
+      expect(screen.getByRole('link', { name: `View course: ${courses[0].title}` })).toHaveAttribute('href', `/dashboard/courses/${courses[0].id}`);
+      expect(screen.getByRole('link', { name: 'See all' })).toHaveAttribute('href', '/courses');
     });
   });
 
   describe('Empty state', () => {
     it('renders nothing meaningful when there are no courses', () => {
-      const { container } = render(<CourseCarousel courses={[]} />);
-      expect(screen.queryByRole('link')).not.toBeInTheDocument();
+      const { container } = renderCarousel({ courses: [] });
+      expect(screen.getByText('No courses to show here yet.')).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'See all' })).toBeInTheDocument();
       expect(container).toBeInTheDocument();
     });
   });
 
   describe('Loading state', () => {
     it('renders without crashing while loading', () => {
-      const { container } = render(<CourseCarousel courses={[]} loading />);
+      const { container } = renderCarousel({ courses: [], loading: true, skeletonCount: 2 });
       expect(container).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'See all' })).toBeInTheDocument();
     });
   });
 
   describe('Interaction', () => {
     it('scrolls the track when a next control is clicked', () => {
-      render(<CourseCarousel courses={courses} />);
-      const next = screen.queryByRole('button', { name: /next/i });
-      if (next) {
-        fireEvent.click(next);
-        expect(next).toBeInTheDocument();
-      }
+      renderCarousel();
+      const scrollTo = vi.spyOn(HTMLElement.prototype, 'scrollTo');
+      const secondDot = screen.getByRole('tab', { name: 'Go to slide 2' });
+      fireEvent.click(secondDot);
+      expect(scrollTo).toHaveBeenCalled();
     });
   });
 });

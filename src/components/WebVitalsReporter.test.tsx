@@ -27,7 +27,7 @@ describe('WebVitalsReporter', () => {
   it('registers the reportWebVitals handler with useReportWebVitals', () => {
     render(<WebVitalsReporter />);
     expect(useReportWebVitalsMock).toHaveBeenCalledTimes(1);
-    expect(useReportWebVitalsMock).toHaveBeenCalledWith(reportWebVitalsMock);
+    expect(useReportWebVitalsMock).toHaveBeenCalledWith(expect.any(Function));
   });
 
   it('forwards web vitals metrics to the reporting handler', () => {

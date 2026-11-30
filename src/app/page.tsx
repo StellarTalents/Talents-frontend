@@ -85,7 +85,7 @@ export default function HomePage() {
       </section>
 
       {/* ── Student Testimonials ── */}
-      <section className="bg-gradient-to-br from-sorobanlard-lilac/30 via-saffron-50/20 to-leaf-50/30">
+      <section className="bg-gradient-to-br from-stellartalents-lilac/30 via-saffron-50/20 to-leaf-50/30">
         <TestimonialsCarousel testimonials={SAMPLE_TESTIMONIALS} />
       </section>
 

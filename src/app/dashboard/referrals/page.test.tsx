@@ -13,7 +13,7 @@ describe('Referrals dashboard page', () => {
 
     expect(screen.getByRole('heading', { name: 'Refer & Earn' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Your referral link' })).toBeInTheDocument();
-    expect(screen.getByText('https://sorobanlard.com/ref/student')).toBeInTheDocument();
+    expect(screen.getByText('https://stellartalents.com/ref/student')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Copy link' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Email' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'WhatsApp' })).toBeInTheDocument();
@@ -34,7 +34,7 @@ describe('Referrals dashboard page', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Copy link' }));
     });
 
-    expect(writeText).toHaveBeenCalledWith('https://sorobanlard.com/ref/student');
+    expect(writeText).toHaveBeenCalledWith('https://stellartalents.com/ref/student');
     expect(screen.getByRole('button', { name: 'Copied!' })).toBeInTheDocument();
   });
 

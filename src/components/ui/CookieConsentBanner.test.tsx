@@ -1,6 +1,16 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
-import CookieConsentBanner from './CookieConsentBanner';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { CookieConsentBanner } from './CookieConsentBanner';
+import { ToastProvider } from './ToastProvider';
+
+vi.mock('next/link', () => ({
+  default: ({ href, children, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement>) => (
+    <a href={href} {...props}>{children}</a>
+  ),
+}));
+
+const STORAGE_KEY = 'stellartalents-cookie-consent';
+const renderBanner = () => render(<ToastProvider><CookieConsentBanner /></ToastProvider>);
 
 describe('CookieConsentBanner', () => {
   beforeEach(() => {
@@ -8,43 +18,63 @@ describe('CookieConsentBanner', () => {
     vi.restoreAllMocks();
   });
 
-  it('renders the consent message and action buttons when no consent is stored', () => {
-    render(<CookieConsentBanner />);
+  it('shows the consent message and available choices when consent is missing', async () => {
+    renderBanner();
 
-    expect(
-      screen.getByText(/we use cookies/i)
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: /accept/i })
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: /decline/i })
-    ).toBeInTheDocument();
+    expect(await screen.findByText(/we use cookies to improve your experience/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Privacy Policy' })).toHaveAttribute('href', '/privacy');
+    expect(screen.getByRole('button', { name: 'Accept All' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reject Non-Essential' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Manage Preferences' })).toBeInTheDocument();
   });
 
-  it('does not render when consent has already been stored', () => {
-    localStorage.setItem('cookie-consent', 'accepted');
+  it('stays hidden when a consent record already exists', async () => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      acceptedAt: Date.now(),
+      preferences: { necessary: true, analytics: false, marketing: false },
+      version: 'v1',
+    }));
+    renderBanner();
 
-    render(<CookieConsentBanner />);
-
-    expect(screen.queryByText(/we use cookies/i)).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByText(/we use cookies to improve your experience/i)).not.toBeInTheDocument());
   });
 
-  it('stores acceptance and hides the banner when Accept is clicked', () => {
-    render(<CookieConsentBanner />);
+  it('stores all preferences when the customer accepts', async () => {
+    renderBanner();
+    fireEvent.click(await screen.findByRole('button', { name: 'Accept All' }));
 
-    fireEvent.click(screen.getByRole('button', { name: /accept/i }));
-
-    expect(localStorage.getItem('cookie-consent')).toBe('accepted');
-    expect(screen.queryByText(/we use cookies/i)).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByText(/we use cookies to improve your experience/i)).not.toBeInTheDocument());
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).preferences).toEqual({
+      necessary: true,
+      analytics: true,
+      marketing: true,
+    });
   });
 
-  it('stores decline and hides the banner when Decline is clicked', () => {
-    render(<CookieConsentBanner />);
+  it('keeps only necessary cookies when the customer rejects optional cookies', async () => {
+    renderBanner();
+    fireEvent.click(await screen.findByRole('button', { name: 'Reject Non-Essential' }));
 
-    fireEvent.click(screen.getByRole('button', { name: /decline/i }));
+    await waitFor(() => expect(screen.queryByText(/we use cookies to improve your experience/i)).not.toBeInTheDocument());
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).preferences).toEqual({
+      necessary: true,
+      analytics: false,
+      marketing: false,
+    });
+  });
 
-    expect(localStorage.getItem('cookie-consent')).toBe('declined');
-    expect(screen.queryByText(/we use cookies/i)).not.toBeInTheDocument();
+  it('saves preferences chosen in the management dialog', async () => {
+    renderBanner();
+    fireEvent.click(await screen.findByRole('button', { name: 'Manage Preferences' }));
+    expect(screen.getByRole('dialog', { name: 'Manage your consent preferences' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('switch', { name: /analytics/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save Preferences' }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).preferences).toEqual({
+      necessary: true,
+      analytics: true,
+      marketing: false,
+    });
   });
 });

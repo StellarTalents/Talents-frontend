@@ -70,7 +70,7 @@ export function DidYouMean({ query, dictionary, onSelect }: DidYouMeanProps) {
       <button
         type="button"
         onClick={() => onSelect(suggestion)}
-        className="font-semibold text-sorobanlard-mid underline underline-offset-2 hover:text-sorobanlard-primary"
+        className="font-semibold text-stellartalents-mid underline underline-offset-2 hover:text-stellartalents-primary"
       >
         {suggestion}
       </button>

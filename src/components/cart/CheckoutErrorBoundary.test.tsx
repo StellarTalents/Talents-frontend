@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { act, render, screen, fireEvent } from '@testing-library/react';
+import { useState } from 'react';
 import { CheckoutErrorBoundary } from './CheckoutErrorBoundary';
 
 function ThrowingChild({ shouldThrow }: { shouldThrow: boolean }) {
@@ -18,6 +19,7 @@ describe('CheckoutErrorBoundary', () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     consoleErrorSpy.mockRestore();
   });
 
@@ -42,29 +44,29 @@ describe('CheckoutErrorBoundary', () => {
     expect(screen.getByRole('alert')).toBeInTheDocument();
   });
 
-  it('renders a custom fallback when provided', () => {
-    render(
-      <CheckoutErrorBoundary fallback={<div>Custom fallback</div>}>
-        <ThrowingChild shouldThrow={true} />
-      </CheckoutErrorBoundary>
-    );
+  it('waits through the retry delay and restores checkout after the reset callback', async () => {
+    vi.useFakeTimers();
+    function CheckoutHarness() {
+      const [shouldThrow, setShouldThrow] = useState(true);
+      return (
+        <CheckoutErrorBoundary onReset={() => setShouldThrow(false)}>
+          <ThrowingChild shouldThrow={shouldThrow} />
+        </CheckoutErrorBoundary>
+      );
+    }
 
-    expect(screen.getByText('Custom fallback')).toBeInTheDocument();
-  });
-
-  it('recovers and re-renders children after the reset action is triggered', () => {
     render(
-      <CheckoutErrorBoundary>
-        <ThrowingChild shouldThrow={true} />
-      </CheckoutErrorBoundary>
+      <CheckoutHarness />
     );
 
     expect(screen.getByRole('alert')).toBeInTheDocument();
-
-    const resetButton = screen.getByRole('button', { name: /try again|reset|retry/i });
-    fireEvent.click(resetButton);
-
-    // After reset the boundary should attempt to render children again.
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(screen.getByRole('button', { name: 'Retrying in 1s' })).toBeInTheDocument();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1000);
+    });
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByText('Checkout content')).toBeInTheDocument();
+    vi.useRealTimers();
   });
 });

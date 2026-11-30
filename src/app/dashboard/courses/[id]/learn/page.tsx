@@ -30,7 +30,7 @@ const VideoPlayer = dynamic(
 );
 
 // ── Constants ──────────────────────────────────────────────────────────────
-const AUTOPLAY_STORAGE_KEY = 'sorobanlard:autoplay';
+const AUTOPLAY_STORAGE_KEY = 'stellartalents:autoplay';
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 
@@ -64,7 +64,15 @@ export default function LearnPage() {
   });
   const [showCountdown, setShowCountdown] = useState(false);
 
-  const progressRef = useRef<NodeJS.Timeout | null>(null);
+  const selectLesson = useCallback((lesson: Lesson) => {
+    setActiveLesson(lesson);
+    const nextParams = new URLSearchParams(searchParams.toString());
+    nextParams.set('lesson', lesson.id);
+    router.replace(`/dashboard/courses/${id}/learn?${nextParams.toString()}`, {
+      scroll: false,
+    });
+  }, [id, router, searchParams]);
+
   const previousCompletedCountRef = useRef<number | null>(null);
   const hasInitializedCompletionState = useRef(false);
 
@@ -98,8 +106,8 @@ export default function LearnPage() {
   const goToNext = useCallback(() => {
     if (!nextLesson) return;
     setShowCountdown(false);
-    setActiveLesson(nextLesson);
-  }, [nextLesson]);
+    selectLesson(nextLesson);
+  }, [nextLesson, selectLesson]);
 
   const cancelCountdown = useCallback(() => {
     setShowCountdown(false);
@@ -126,8 +134,17 @@ export default function LearnPage() {
     .catch(console.error)
     .finally(() => setLoading(false));
 
-    return () => { if (progressRef.current) clearInterval(progressRef.current); };
   }, [id]);
+
+  useEffect(() => {
+    if (!course || !requestedLessonId) return;
+    const requestedLesson = flatLessons(course).find(
+      (lesson) => lesson.id === requestedLessonId,
+    );
+    if (requestedLesson && activeLesson?.id !== requestedLesson.id) {
+      setActiveLesson(requestedLesson);
+    }
+  }, [course, requestedLessonId, activeLesson?.id]);
 
   // ── Course completion detection ──────────────────────────────────────────
   useEffect(() => {
@@ -352,7 +369,7 @@ export default function LearnPage() {
                     {module.lessons.map((lesson) => (
                       <li key={lesson.id}>
                         <button
-                          onClick={() => setActiveLesson(lesson)}
+                          onClick={() => selectLesson(lesson)}
                           className={cn(
                             'flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm',
                             activeLesson?.id === lesson.id

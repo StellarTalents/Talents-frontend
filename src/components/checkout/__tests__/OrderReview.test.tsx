@@ -6,6 +6,7 @@ import type { CartItem } from '@/lib/hooks/use-cart-store';
 
 vi.mock('@/lib/hooks/use-cart-store', () => ({
   useCartStore: vi.fn(),
+  useCartHydrated: vi.fn(() => true),
 }));
 
 vi.mock('next/image', () => ({
@@ -162,7 +163,7 @@ describe('OrderReview', () => {
 
     it('displays total before promo is applied', () => {
       render(<OrderReview onNext={vi.fn()} />);
-      expect(screen.getByText(/total/i)).toBeInTheDocument();
+      expect(screen.getByText('Total', { exact: true })).toBeInTheDocument();
     });
 
     it('shows correct course count in subtotal label', () => {
@@ -178,7 +179,6 @@ describe('OrderReview', () => {
         removeItem: vi.fn(),
         getTotalPrice: vi.fn(() => 125.00),
       });
-      vi.useFakeTimers();
     });
 
     afterEach(() => {
@@ -259,7 +259,7 @@ describe('OrderReview', () => {
       await user.click(applyButton);
 
       await waitFor(() => {
-        expect(screen.getByRole('button', { name: /remove/i })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Remove', exact: true })).toBeInTheDocument();
       });
     });
 
@@ -275,7 +275,7 @@ describe('OrderReview', () => {
         expect(screen.getByText(/learn10 — 10% discount applied/i)).toBeInTheDocument();
       });
 
-      const removeButton = screen.getByRole('button', { name: /remove/i });
+      const removeButton = screen.getByRole('button', { name: 'Remove', exact: true });
       await user.click(removeButton);
 
       await waitFor(() => {

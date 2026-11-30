@@ -1,64 +1,55 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { QnaQuestionForm } from './QnaQuestionForm';
 
 describe('QnaQuestionForm', () => {
-  const onSubmit = vi.fn();
+  const onSubmit = vi.fn<(...args: [string, string]) => Promise<void>>();
+  beforeEach(() => { vi.clearAllMocks(); onSubmit.mockResolvedValue(undefined); });
 
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
-  it('renders the form with its input and submit button', () => {
+  it('renders title and detail fields with the post action', () => {
     render(<QnaQuestionForm onSubmit={onSubmit} />);
-    expect(screen.getByRole('textbox')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /post|submit|ask/i })).toBeInTheDocument();
+    expect(screen.getByLabelText('Title')).toBeInTheDocument();
+    expect(screen.getByLabelText('Details')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Post question' })).toBeEnabled();
   });
 
-  it('disables the submit button when the input is empty', () => {
+  it('validates a missing title and short details', () => {
     render(<QnaQuestionForm onSubmit={onSubmit} />);
-    expect(screen.getByRole('button', { name: /post|submit|ask/i })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Post question' }));
+    expect(screen.getByText('Give your question a short title.')).toBeInTheDocument();
+    expect(screen.getByText(/at least 10 characters/i)).toBeInTheDocument();
+    expect(onSubmit).not.toHaveBeenCalled();
   });
 
-  it('enables the submit button once the user types a question', () => {
+  it('submits the trimmed title and body and clears the fields', async () => {
     render(<QnaQuestionForm onSubmit={onSubmit} />);
-    fireEvent.change(screen.getByRole('textbox'), {
-      target: { value: 'How do I reset my progress?' },
-    });
-    expect(screen.getByRole('button', { name: /post|submit|ask/i })).toBeEnabled();
+    fireEvent.change(screen.getByLabelText('Title'), { target: { value: '  Progress question  ' } });
+    fireEvent.change(screen.getByLabelText('Details'), { target: { value: '  How can I restart my lesson?  ' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Post question' }));
+
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledWith('Progress question', 'How can I restart my lesson?'));
+    await waitFor(() => expect(screen.getByLabelText('Title')).toHaveValue(''));
+    expect(screen.getByLabelText('Details')).toHaveValue('');
   });
 
-  it('calls onSubmit with the typed question when submitted', async () => {
+  it('disables posting while the submit callback is pending', async () => {
+    let resolve: () => void = () => {};
+    onSubmit.mockReturnValueOnce(new Promise<void>((done) => { resolve = done; }));
     render(<QnaQuestionForm onSubmit={onSubmit} />);
-    fireEvent.change(screen.getByRole('textbox'), {
-      target: { value: 'How do I reset my progress?' },
-    });
-    fireEvent.click(screen.getByRole('button', { name: /post|submit|ask/i }));
-    await waitFor(() => {
-      expect(onSubmit).toHaveBeenCalledTimes(1);
-    });
-    expect(onSubmit).toHaveBeenCalledWith('How do I reset my progress?');
+    fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'A question' } });
+    fireEvent.change(screen.getByLabelText('Details'), { target: { value: 'Here are enough question details.' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Post question' }));
+    expect(screen.getByRole('button', { name: 'Post question' })).toBeDisabled();
+    resolve();
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Post question' })).toBeEnabled());
   });
 
-  it('clears the input after a successful submit', async () => {
+  it('trims whitespace and refuses blank details', () => {
     render(<QnaQuestionForm onSubmit={onSubmit} />);
-    const input = screen.getByRole('textbox') as HTMLTextAreaElement | HTMLInputElement;
-    fireEvent.change(input, { target: { value: 'A question' } });
-    fireEvent.click(screen.getByRole('button', { name: /post|submit|ask/i }));
-    await waitFor(() => {
-      expect(input.value).toBe('');
-    });
-  });
-
-  it('shows a loading state while submitting', () => {
-    render(<QnaQuestionForm onSubmit={onSubmit} loading />);
-    expect(screen.getByRole('button', { name: /post|submit|ask|sending|loading/i })).toBeDisabled();
-  });
-
-  it('does not submit when the input is only whitespace', () => {
-    render(<QnaQuestionForm onSubmit={onSubmit} />);
-    fireEvent.change(screen.getByRole('textbox'), { target: { value: '   ' } });
-    fireEvent.click(screen.getByRole('button', { name: /post|submit|ask/i }));
+    fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'A question' } });
+    fireEvent.change(screen.getByLabelText('Details'), { target: { value: '      ' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Post question' }));
+    expect(screen.getByText(/at least 10 characters/i)).toBeInTheDocument();
     expect(onSubmit).not.toHaveBeenCalled();
   });
 });

@@ -103,7 +103,7 @@ export function RecentlyViewed() {
               <button
                 type="button"
                 onClick={handleClear}
-                className="font-semibold text-sorobanlard-primary transition-colors hover:underline"
+                className="font-semibold text-stellartalents-primary transition-colors hover:underline"
               >
                 Yes
               </button>
@@ -119,7 +119,7 @@ export function RecentlyViewed() {
             <button
               type="button"
               onClick={() => setConfirmingClear(true)}
-              className="shrink-0 text-sm font-semibold text-ink-400 transition-colors hover:text-sorobanlard-primary"
+              className="shrink-0 text-sm font-semibold text-ink-400 transition-colors hover:text-stellartalents-primary"
             >
               Clear
             </button>
@@ -151,7 +151,7 @@ export function RecentlyViewed() {
           <button
             type="button"
             onClick={handleRetry}
-            className="rounded-lg bg-sorobanlard-primary px-4 py-2 text-xs font-semibold text-white transition-colors hover:opacity-90"
+            className="rounded-lg bg-stellartalents-primary px-4 py-2 text-xs font-semibold text-white transition-colors hover:opacity-90"
           >
             Try again
           </button>
@@ -171,7 +171,7 @@ export function RecentlyViewed() {
           </div>
           <Link
             href="/courses"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-sorobanlard-primary hover:underline"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-stellartalents-primary hover:underline"
           >
             Browse courses
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -188,7 +188,7 @@ export function RecentlyViewed() {
           ))}
           <Link
             href="/courses"
-            className="flex min-h-48 w-44 shrink-0 snap-start flex-col items-center justify-center gap-2 rounded-xl border border-ink-100 bg-white text-sm font-semibold text-sorobanlard-primary transition-colors hover:bg-sorobanlard-lilac"
+            className="flex min-h-48 w-44 shrink-0 snap-start flex-col items-center justify-center gap-2 rounded-xl border border-ink-100 bg-white text-sm font-semibold text-stellartalents-primary transition-colors hover:bg-stellartalents-lilac"
           >
             See all courses
             <ArrowRight className="h-5 w-5" aria-hidden="true" />

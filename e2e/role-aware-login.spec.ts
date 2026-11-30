@@ -17,7 +17,7 @@ const STUDENT_USER = {
   id: 'u-student-1',
   email: 'student@example.com',
   name: 'Sade Student',
-  role: 'student',
+  role: 'STUDENT',
   stellarAddress: 'GABCDSTUDENTADDRESSAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
 };
 
@@ -25,7 +25,7 @@ const INSTRUCTOR_USER = {
   id: 'u-instructor-1',
   email: 'instructor@example.com',
   name: 'Ike Instructor',
-  role: 'instructor',
+  role: 'INSTRUCTOR',
   stellarAddress: 'GABCDINSTRUCTORADDRESSBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB',
 };
 
@@ -69,9 +69,9 @@ test.describe('Role-aware login (#236)', () => {
 
     await page.goto('/login');
 
-    await page.getByLabel(/email/i).fill(STUDENT_USER.email);
-    await page.getByLabel(/password/i).fill('correct-horse-battery-staple');
-    await page.getByRole('button', { name: /sign in|log in/i }).click();
+    await page.getByRole('textbox', { name: 'Email', exact: true }).fill(STUDENT_USER.email);
+    await page.getByRole('textbox', { name: 'Password', exact: true }).fill('correct-horse-battery-staple');
+    await page.getByRole('button', { name: 'Login', exact: true }).click();
 
     // The page navigates to /dashboard; a student should NOT end up on
     // /dashboard/instructor.
@@ -84,9 +84,9 @@ test.describe('Role-aware login (#236)', () => {
 
     await page.goto('/login');
 
-    await page.getByLabel(/email/i).fill(INSTRUCTOR_USER.email);
-    await page.getByLabel(/password/i).fill('correct-horse-battery-staple');
-    await page.getByRole('button', { name: /sign in|log in/i }).click();
+    await page.getByRole('textbox', { name: 'Email', exact: true }).fill(INSTRUCTOR_USER.email);
+    await page.getByRole('textbox', { name: 'Password', exact: true }).fill('correct-horse-battery-staple');
+    await page.getByRole('button', { name: 'Login', exact: true }).click();
 
     // Instructors are routed to the instructor surface. The app may do
     // this via middleware, a client redirect from `/dashboard`, or a
@@ -99,13 +99,15 @@ test.describe('Role-aware login (#236)', () => {
 
     await page.goto('/login');
 
-    await page.getByLabel(/email/i).fill('nobody@example.com');
-    await page.getByLabel(/password/i).fill('wrong-password');
-    await page.getByRole('button', { name: /sign in|log in/i }).click();
+    await page.getByRole('textbox', { name: 'Email', exact: true }).fill('nobody@example.com');
+    await page.getByRole('textbox', { name: 'Password', exact: true }).fill('wrong-password');
+    await page.getByRole('button', { name: 'Login', exact: true }).click();
 
     // Failed login must not navigate away from /login and must surface
     // the error through the existing role="alert" banner.
     await expect(page).toHaveURL(/\/login/);
-    await expect(page.getByRole('alert')).toContainText(/invalid email or password/i);
+    await expect(
+      page.getByRole('alert').filter({ hasText: /invalid email or password/i }),
+    ).toBeVisible();
   });
 });

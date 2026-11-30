@@ -331,10 +331,10 @@ TODO: Add and Configure robots.txt
 6. Sitemap Configuration
 
 151. [ ] Add the sitemap URL to the robots configuration.
-152. [ ] Use "https://sorobanlard.com/sitemap.xml".
+152. [ ] Use "https://stellartalents.com/sitemap.xml".
 153. [ ] Ensure the sitemap URL is absolute.
 154. [ ] Ensure the URL uses HTTPS.
-155. [ ] Ensure the hostname is exactly "sorobanlard.com".
+155. [ ] Ensure the hostname is exactly "stellartalents.com".
 156. [ ] Ensure the path is exactly "/sitemap.xml".
 157. [ ] Ensure the sitemap directive is generated.
 158. [ ] Ensure the sitemap appears in "/robots.txt".
@@ -496,7 +496,7 @@ TODO: Add and Configure robots.txt
 296. [ ] Authentication routes are disallowed.
 297. [ ] Checkout is disallowed.
 298. [ ] Public pages are allowed.
-299. [ ] "https://sorobanlard.com/sitemap.xml" is included.
+299. [ ] "https://stellartalents.com/sitemap.xml" is included.
 300. [ ] PR description contains "Closes #[issue_id]" and the task is ready for review.
 
 ## Handsoff notes

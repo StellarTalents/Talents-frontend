@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       openGraph: {
         title,
         description,
-        url: `https://sorobanlard.app/certificates/${params.id}`,
+        url: `https://stellartalents.app/certificates/${params.id}`,
         siteName: 'StellarTalents',
         type: 'article',
         images: [{ url: DEFAULT_OG_IMAGE, alt: title }],
@@ -49,7 +49,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       openGraph: {
         title: defaultTitle,
         description: defaultDescription,
-        url: `https://sorobanlard.app/certificates/${params.id}`,
+        url: `https://stellartalents.app/certificates/${params.id}`,
         siteName: 'StellarTalents',
         type: 'article',
         images: [{ url: DEFAULT_OG_IMAGE, alt: 'StellarTalents Certificate' }],
@@ -165,7 +165,7 @@ export default async function CertificateVerifyPage({ params }: Props) {
                 </p>
                 <Link href="/" className="text-xs text-saffron-600 hover:underline inline-flex items-center gap-1">
                   <ExternalLink className="w-3 h-3" />
-                  sorobanlard.com
+                  stellartalents.com
                 </Link>
               </div>
             </div>

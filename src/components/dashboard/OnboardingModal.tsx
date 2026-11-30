@@ -6,7 +6,7 @@ import confetti from 'canvas-confetti';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/utils';
 
-const ONBOARDING_KEY = 'sorobanlard_onboarding_completed';
+const ONBOARDING_KEY = 'stellartalents_onboarding_completed';
 
 const CATEGORIES = [
   'Tailoring',
@@ -148,7 +148,7 @@ export function OnboardingModal({ onClose }: OnboardingModalProps) {
                 Welcome to StellarTalents
               </h1>
               <p className="text-lg text-ink-600">
-                Let's get started on your learning journey
+                Let&apos;s get started on your learning journey
               </p>
               <p className="text-sm text-ink-500">
                 Discover thousands of practical skills courses from expert instructors
@@ -176,7 +176,7 @@ export function OnboardingModal({ onClose }: OnboardingModalProps) {
                     className={cn(
                       'px-3 py-2 rounded-lg font-medium text-sm transition-all',
                       selectedCategories.includes(category)
-                        ? 'bg-sorobanlard-primary text-white'
+                        ? 'bg-stellartalents-primary text-white'
                         : 'bg-ink-100 text-ink-700 hover:bg-ink-200',
                     )}
                   >
@@ -207,7 +207,7 @@ export function OnboardingModal({ onClose }: OnboardingModalProps) {
                 value={learningGoal}
                 onChange={(e) => setLearningGoal(e.target.value)}
                 placeholder="E.g., I want to learn tailoring to start my own business"
-                className="w-full px-4 py-3 border border-ink-200 rounded-lg focus:ring-2 focus:ring-sorobanlard-primary focus:border-transparent resize-none text-sm"
+                className="w-full px-4 py-3 border border-ink-200 rounded-lg focus:ring-2 focus:ring-stellartalents-primary focus:border-transparent resize-none text-sm"
                 rows={4}
               />
 
@@ -222,13 +222,13 @@ export function OnboardingModal({ onClose }: OnboardingModalProps) {
             <div className="text-center space-y-6">
               <div className="text-6xl mb-4 animate-bounce">🎉</div>
               <h2 className="font-display text-3xl font-bold text-ink-900">
-                You're All Set!
+                You&apos;re All Set!
               </h2>
               <p className="text-lg text-ink-600">
                 Get ready to discover amazing courses
               </p>
-              <div className="bg-sorobanlard-lilac p-4 rounded-lg">
-                <p className="text-sm text-sorobanlard-deep">
+              <div className="bg-stellartalents-lilac p-4 rounded-lg">
+                <p className="text-sm text-stellartalents-deep">
                   ✨ Your personalized dashboard is ready
                 </p>
               </div>
@@ -244,7 +244,7 @@ export function OnboardingModal({ onClose }: OnboardingModalProps) {
                 className={cn(
                   'w-2 h-2 rounded-full transition-all',
                   currentStep === step.id
-                    ? 'bg-sorobanlard-primary w-8'
+                    ? 'bg-stellartalents-primary w-8'
                     : 'bg-ink-200 hover:bg-ink-300',
                 )}
                 aria-label={`Go to step ${step.id}`}

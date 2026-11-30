@@ -18,7 +18,7 @@ Copy `.env.example` to `.env.local` and fill in the values. `.env.local` is git-
 | `NEXT_PUBLIC_STELLAR_RPC_URL` | Yes, for on-chain actions | The Soroban RPC endpoint used to simulate, submit, and poll transactions. It has no default in code. The client is created with `allowHttp: true`, so a plain `http://` URL works, for example a local RPC. |
 | `NEXT_PUBLIC_USDC_ADDRESS` | Yes, to create priced courses | The token contract passed as `tokenAddress` to `register_course` (see `src/app/dashboard/courses/create/page.tsx`). It must be a token contract on the same network as the contract. |
 | `NEXT_PUBLIC_API_URL` | Yes | Base URL of the backend API (`src/lib/api/client.ts`). Not used by the Stellar code. Defaults to `http://localhost:3000/api/v1`. |
-| `NEXT_PUBLIC_SITE_URL` | No | Canonical URL for SEO metadata (`src/lib/seo.ts`). Defaults to `https://sorobanlard.com`. Not used by the Stellar code. |
+| `NEXT_PUBLIC_SITE_URL` | No | Canonical URL for SEO metadata (`src/lib/seo.ts`). Defaults to `https://stellartalents.com`. Not used by the Stellar code. |
 | `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | No | Stripe publishable key (`src/lib/stripe/client.ts`). When unset, card payments are disabled. Not used by the Stellar code. |
 | `NEXT_PUBLIC_PLATFORM_NAME` | No | Listed in `.env.example`, but no code in `src/` reads it at this commit. |
 | `NEXT_PUBLIC_TWITTER_HANDLE` | No | Read by `src/lib/seo.ts` but missing from `.env.example`. It sets the Twitter handle in SEO metadata. |

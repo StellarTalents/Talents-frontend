@@ -25,7 +25,7 @@ import { useWishlistStore, useIsWishlisted, useWishlistCount } from './use-wishl
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
-const STORAGE_KEY = 'sorobanlard_wishlist';
+const STORAGE_KEY = 'stellartalents_wishlist';
 
 /** Build the JSON payload that the persist middleware writes to localStorage. */
 function buildPersistedValue(courseIds: string[]): string {

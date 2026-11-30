@@ -372,7 +372,7 @@ export function Header() {
                                   selected
                                     ? 'bg-saffron-50 text-saffron-800'
                                     : 'text-ink-800 hover:bg-ink-50',
-                                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sorobanlard-primary focus-visible:ring-inset',
+                                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stellartalents-primary focus-visible:ring-inset',
                                 )}
                               >
                                 <span aria-hidden="true" className="text-lg">{category.icon}</span>
@@ -384,7 +384,7 @@ export function Header() {
                                     key={subcategory}
                                     href={`/categories/${category.slug}?sub=${encodeURIComponent(subcategory)}`}
                                     onClick={() => setMegaOpen(false)}
-                                    className="block truncate rounded px-1 py-0.5 text-xs text-ink-500 hover:text-sorobanlard-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sorobanlard-primary"
+                                    className="block truncate rounded px-1 py-0.5 text-xs text-ink-500 hover:text-stellartalents-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stellartalents-primary"
                                   >
                                     {subcategory}
                                   </Link>
@@ -392,7 +392,7 @@ export function Header() {
                                 <Link
                                   href={`/categories/${category.slug}`}
                                   onClick={() => setMegaOpen(false)}
-                                  className="block rounded px-1 py-0.5 text-xs font-medium text-sorobanlard-primary hover:text-sorobanlard-mid focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sorobanlard-primary"
+                                  className="block rounded px-1 py-0.5 text-xs font-medium text-stellartalents-primary hover:text-stellartalents-mid focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stellartalents-primary"
                                 >
                                   All {category.name} courses
                                 </Link>
@@ -404,7 +404,7 @@ export function Header() {
                       <Link
                         href="/courses"
                         onClick={() => setMegaOpen(false)}
-                        className="mt-5 inline-flex items-center border-t border-ink-100 pt-4 text-sm font-semibold text-sorobanlard-primary hover:text-sorobanlard-mid"
+                        className="mt-5 inline-flex items-center border-t border-ink-100 pt-4 text-sm font-semibold text-stellartalents-primary hover:text-stellartalents-mid"
                       >
                         Browse all courses <span aria-hidden="true" className="ml-1">→</span>
                       </Link>
@@ -418,7 +418,7 @@ export function Header() {
                         <Link
                           href={`/courses/${activeFeaturedCourse.id}`}
                           onClick={() => setMegaOpen(false)}
-                          className="group block overflow-hidden rounded-md bg-white shadow-sm transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sorobanlard-primary"
+                          className="group block overflow-hidden rounded-md bg-white shadow-sm transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stellartalents-primary"
                         >
                           {activeFeaturedCourse.thumbnailUrl ? (
                             <img
@@ -432,7 +432,7 @@ export function Header() {
                             </div>
                           )}
                           <div className="p-3">
-                            <p className="line-clamp-2 text-sm font-semibold text-ink-900 group-hover:text-sorobanlard-primary">
+                            <p className="line-clamp-2 text-sm font-semibold text-ink-900 group-hover:text-stellartalents-primary">
                               {activeFeaturedCourse.title}
                             </p>
                             <p className="mt-1 truncate text-xs text-ink-500">
@@ -494,7 +494,7 @@ export function Header() {
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search courses..."
               aria-label="Search courses"
-              className="w-full rounded-lg border border-white/15 bg-white/10 py-2 pl-9 pr-3 text-sm text-white placeholder:text-slate-400 transition-colors focus:border-sorobanlard-primary focus:outline-none focus:ring-1 focus:ring-sorobanlard-primary"
+              className="w-full rounded-lg border border-white/15 bg-white/10 py-2 pl-9 pr-3 text-sm text-white placeholder:text-slate-400 transition-colors focus:border-stellartalents-primary focus:outline-none focus:ring-1 focus:ring-stellartalents-primary"
             />
           </form>
         </div>
@@ -558,7 +558,7 @@ export function Header() {
                       className="h-8 w-8 rounded-full object-cover ring-2 ring-white/20"
                     />
                   ) : (
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-sorobanlard-primary text-sm font-semibold text-white">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-stellartalents-primary text-sm font-semibold text-white">
                       {user?.name?.charAt(0)?.toUpperCase() ?? 'U'}
                     </span>
                   )}
@@ -626,7 +626,7 @@ export function Header() {
               </Link>
               <Link
                 href="/signup"
-                className="rounded-lg bg-sorobanlard-primary px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-sorobanlard-mid"
+                className="rounded-lg bg-stellartalents-primary px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-stellartalents-mid"
               >
                 Sign up
               </Link>
@@ -699,7 +699,7 @@ export function Header() {
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search courses..."
               aria-label="Search courses"
-              className="w-full rounded-lg border border-white/15 bg-white/10 py-2.5 pl-9 pr-3 text-sm text-white placeholder:text-slate-400 focus:border-sorobanlard-primary focus:outline-none focus:ring-1 focus:ring-sorobanlard-primary"
+              className="w-full rounded-lg border border-white/15 bg-white/10 py-2.5 pl-9 pr-3 text-sm text-white placeholder:text-slate-400 focus:border-stellartalents-primary focus:outline-none focus:ring-1 focus:ring-stellartalents-primary"
             />
           </form>
 
@@ -770,7 +770,7 @@ export function Header() {
                 <Link
                   href={activeFeaturedCourse ? `/courses/${activeFeaturedCourse.id}` : `/categories/${activeCategory.slug}`}
                   onClick={() => setMobileOpen(false)}
-                  className="mt-2 flex items-center gap-3 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sorobanlard-primary"
+                  className="mt-2 flex items-center gap-3 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stellartalents-primary"
                 >
                   {activeFeaturedCourse?.thumbnailUrl ? (
                     <img
@@ -879,7 +879,7 @@ export function Header() {
               <Link
                 href="/signup"
                 onClick={() => setMobileOpen(false)}
-                className="flex-1 rounded-lg bg-sorobanlard-primary py-2.5 text-center text-sm font-medium text-white transition-colors hover:bg-sorobanlard-mid"
+                className="flex-1 rounded-lg bg-stellartalents-primary py-2.5 text-center text-sm font-medium text-white transition-colors hover:bg-stellartalents-mid"
               >
                 Sign up
               </Link>

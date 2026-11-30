@@ -106,7 +106,7 @@ export function TwoFactorSetup() {
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'sorobanlard-backup-codes.txt';
+    a.download = 'stellartalents-backup-codes.txt';
     a.click();
     window.URL.revokeObjectURL(url);
     toast.success({
@@ -129,7 +129,7 @@ export function TwoFactorSetup() {
     return (
       <div className="space-y-4">
         <p className="text-sm text-[#5A5578]">
-          Add an extra layer of security to your account. Once enabled, you'll need your authenticator app in addition to your password to sign in.
+          Add an extra layer of security to your account. Once enabled, you&apos;ll need your authenticator app in addition to your password to sign in.
         </p>
         <button
           onClick={handleEnable}
@@ -300,7 +300,7 @@ export function TwoFactorSetup() {
         <div>
           <p className="font-semibold text-red-900">Setup Failed</p>
           <p className="mt-1 text-sm text-red-700">
-            We couldn't start two-factor authentication setup. Please try again.
+            We couldn&apos;t start two-factor authentication setup. Please try again.
           </p>
         </div>
       </div>

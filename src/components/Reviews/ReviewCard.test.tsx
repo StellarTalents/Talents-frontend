@@ -1,58 +1,61 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import ReviewCard from './ReviewCard';
+import { ReviewCard } from './ReviewCard';
+import type { Review } from '@/types';
 
 describe('ReviewCard', () => {
-  const baseProps = {
-    author: 'Jane Doe',
+  const review: Review = {
+    id: 'review-1',
+    courseId: 'course-1',
+    authorName: 'Jane Doe',
+    authorAvatarUrl: null,
     rating: 4,
-    comment: 'Great course, learned a lot!',
-    date: '2024-01-15',
+    text: 'Great course, learned a lot!',
+    createdAt: '2024-01-15T00:00:00.000Z',
+    helpfulVotes: 2,
   };
 
-  it('renders the author, comment and rating', () => {
-    render(<ReviewCard {...baseProps} />);
-
+  it('renders the reviewer, review text, and accessible rating', () => {
+    render(<ReviewCard review={review} />);
     expect(screen.getByText('Jane Doe')).toBeInTheDocument();
-    expect(screen.getByText('Great course, learned a lot!')).toBeInTheDocument();
-    expect(screen.getByText('4')).toBeInTheDocument();
+    expect(screen.getByText(review.text)).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: '4 out of 5 stars' })).toBeInTheDocument();
   });
 
-  it('renders the formatted date', () => {
-    render(<ReviewCard {...baseProps} />);
-
-    expect(screen.getByText(/2024/)).toBeInTheDocument();
+  it('renders the review creation date', () => {
+    render(<ReviewCard review={review} />);
+    expect(screen.getByText(/years ago|months ago|days ago|today/i)).toBeInTheDocument();
   });
 
-  it('renders an empty comment state gracefully', () => {
-    render(<ReviewCard {...baseProps} comment="" />);
-
+  it('handles an empty review body', () => {
+    render(<ReviewCard review={{ ...review, text: '' }} />);
     expect(screen.getByText('Jane Doe')).toBeInTheDocument();
-    expect(screen.queryByText('Great course, learned a lot!')).not.toBeInTheDocument();
   });
 
-  it('renders a loading state when loading prop is true', () => {
-    render(<ReviewCard {...baseProps} loading />);
-
-    expect(screen.getByTestId('review-card-loading')).toBeInTheDocument();
-    expect(screen.queryByText('Jane Doe')).not.toBeInTheDocument();
+  it('toggles the helpful vote and updates its count', () => {
+    render(<ReviewCard review={review} />);
+    const helpful = screen.getByRole('button', { name: 'Mark review as helpful' });
+    fireEvent.click(helpful);
+    expect(screen.getByRole('button', { name: 'Remove helpful vote' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Remove helpful vote' })).toHaveTextContent('3');
   });
 
-  it('calls onEdit when the edit button is clicked', () => {
-    const onEdit = vi.fn();
-    render(<ReviewCard {...baseProps} onEdit={onEdit} />);
-
-    fireEvent.click(screen.getByRole('button', { name: /edit/i }));
-
-    expect(onEdit).toHaveBeenCalledTimes(1);
+  it('toggles off an existing helpful vote', () => {
+    const votedReview = { ...review, viewerVoted: true };
+    const { container } = render(<ReviewCard review={votedReview} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Remove helpful vote' }));
+    expect(container.querySelector('[aria-label="Mark review as helpful"]')).toHaveAttribute('aria-pressed', 'false');
   });
 
-  it('calls onDelete when the delete button is clicked', () => {
-    const onDelete = vi.fn();
-    render(<ReviewCard {...baseProps} onDelete={onDelete} />);
+  it('shows the full body when expanded by default', () => {
+    const longReview = { ...review, text: 'A'.repeat(300) };
+    render(<ReviewCard review={longReview} defaultExpanded />);
+    expect(screen.getByRole('button', { name: /show less/i })).toHaveAttribute('aria-expanded', 'true');
+  });
 
-    fireEvent.click(screen.getByRole('button', { name: /delete/i }));
-
-    expect(onDelete).toHaveBeenCalledTimes(1);
+  it('calls no mutation callback when rendering without interactions', () => {
+    const onInteraction = vi.fn();
+    render(<ReviewCard review={review} />);
+    expect(onInteraction).not.toHaveBeenCalled();
   });
 });

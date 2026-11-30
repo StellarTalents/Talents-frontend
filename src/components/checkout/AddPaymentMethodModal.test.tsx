@@ -63,6 +63,11 @@ vi.mock('@/components/checkout/StripeProvider', () => ({
   StripeProvider: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 
+vi.mock('@/lib/stripe/client', () => ({
+  isStripeConfigured: () => true,
+  getStripe: () => Promise.resolve({}),
+}));
+
 describe('AddPaymentMethodModal', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -116,7 +121,7 @@ describe('AddPaymentMethodModal', () => {
       const { container } = render(
         <AddPaymentMethodModal open={true} onClose={vi.fn()} onAdd={vi.fn()} />,
       );
-      const backdrop = container.querySelector('.bg-ink-950');
+      const backdrop = container.querySelector('[class~="bg-ink-950/60"]');
       expect(backdrop).toBeInTheDocument();
       expect(backdrop).toHaveClass('bg-ink-950/60');
     });

@@ -129,7 +129,7 @@ describe('LoginPage integration', () => {
     await waitFor(() => {
       expect(mockPush).toHaveBeenCalledWith('/dashboard');
     });
-    expect(localStorage.getItem('sorobanlard_token')).toBe('token-123');
+    expect(localStorage.getItem('stellartalents_token')).toBe('token-123');
   });
 
   it('shows an inline error message when the API rejects with invalid credentials', async () => {
@@ -256,7 +256,7 @@ describe('LoginPage integration', () => {
       await user.click(screen.getByTestId('wallet-connect-button'));
 
       await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/dashboard'));
-      expect(localStorage.getItem('sorobanlard_token')).toBe('wallet-token');
+      expect(localStorage.getItem('stellartalents_token')).toBe('wallet-token');
     });
 
     it('connect wallet flow respects the callbackUrl query param', async () => {

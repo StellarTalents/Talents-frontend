@@ -2,7 +2,7 @@
 const nextConfig = {
   reactStrictMode: true,
   images: {
-    domains: ['localhost', 'sorobanlard.com'],
+    domains: ['localhost', 'stellartalents.com'],
   },
   async redirects() {
     return [

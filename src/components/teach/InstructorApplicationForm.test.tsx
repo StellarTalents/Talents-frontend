@@ -1,118 +1,44 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { InstructorApplicationForm } from './InstructorApplicationForm';
-
-// Mock the lib/utils module used for class merging
-vi.mock('@/lib/utils', () => ({
-  cn: (...args: string[]) => args.filter(Boolean).join(' '),
-}));
-
-// Mock the API client used on submit
-const mockSubmitApplication = vi.fn();
-
-vi.mock('@/lib/api/instructor', () => ({
-  submitInstructorApplication: (...args: unknown[]) => mockSubmitApplication(...args),
-}));
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import InstructorApplicationForm from './InstructorApplicationForm';
 
 describe('InstructorApplicationForm', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
+  const fillValidForm = () => {
+    fireEvent.change(screen.getByPlaceholderText('Name'), { target: { value: 'Jane Doe' } });
+    fireEvent.change(screen.getByPlaceholderText('Email'), { target: { value: 'jane@example.com' } });
+    fireEvent.change(screen.getByPlaceholderText('Expertise Area'), { target: { value: 'React' } });
+    fireEvent.change(screen.getByPlaceholderText('Linkedin or Portfolio URL'), { target: { value: 'https://example.com/jane' } });
+    fireEvent.change(screen.getByPlaceholderText('Brief bio'), { target: { value: 'I teach practical web development.' } });
+  };
+
+  it('renders the application fields and submit action', () => {
+    render(<InstructorApplicationForm />);
+
+    expect(screen.getByPlaceholderText('Name')).toHaveValue('');
+    expect(screen.getByPlaceholderText('Email')).toHaveValue('');
+    expect(screen.getByPlaceholderText('Expertise Area')).toHaveValue('');
+    expect(screen.getByPlaceholderText('Linkedin or Portfolio URL')).toHaveValue('');
+    expect(screen.getByPlaceholderText('Brief bio')).toHaveValue('');
+    expect(screen.getByRole('button', { name: 'Submit Application' })).toBeEnabled();
   });
 
-  describe('Initial render', () => {
-    it('renders the form heading', () => {
-      render(<InstructorApplicationForm />);
-      expect(screen.getByRole('heading', { name: /apply to teach/i })).toBeInTheDocument();
-    });
+  it('shows the schema validation errors for an empty submission', async () => {
+    render(<InstructorApplicationForm />);
+    fireEvent.click(screen.getByRole('button', { name: 'Submit Application' }));
 
-    it('renders the submit button in its default state', () => {
-      render(<InstructorApplicationForm />);
-      const submit = screen.getByRole('button', { name: /submit application/i });
-      expect(submit).toBeInTheDocument();
-      expect(submit).not.toBeDisabled();
-    });
-
-    it('renders empty form fields', () => {
-      render(<InstructorApplicationForm />);
-      expect(screen.getByLabelText(/full name/i)).toHaveValue('');
-      expect(screen.getByLabelText(/email/i)).toHaveValue('');
-      expect(screen.getByLabelText(/expertise/i)).toHaveValue('');
-    });
+    expect(await screen.findByText('Name is required')).toBeInTheDocument();
+    expect(screen.getByText('Invalid email address')).toBeInTheDocument();
+    expect(screen.getByText('Expertise area is required')).toBeInTheDocument();
+    expect(screen.getByText('Please enter a valid URL')).toBeInTheDocument();
+    expect(screen.getByText('Bio must be at least 10 characters')).toBeInTheDocument();
   });
 
-  describe('User interaction', () => {
-    it('updates field values as the user types', () => {
-      render(<InstructorApplicationForm />);
-      const nameInput = screen.getByLabelText(/full name/i);
-      fireEvent.change(nameInput, { target: { value: 'Jane Doe' } });
-      expect(nameInput).toHaveValue('Jane Doe');
-    });
+  it('accepts valid application data and shows the success state', async () => {
+    render(<InstructorApplicationForm />);
+    fillValidForm();
+    fireEvent.click(screen.getByRole('button', { name: 'Submit Application' }));
 
-    it('shows validation errors when submitting an empty form', async () => {
-      render(<InstructorApplicationForm />);
-      fireEvent.click(screen.getByRole('button', { name: /submit application/i }));
-      expect(await screen.findByText(/full name is required/i)).toBeInTheDocument();
-      expect(mockSubmitApplication).not.toHaveBeenCalled();
-    });
-
-    it('submits populated form data', async () => {
-      mockSubmitApplication.mockResolvedValueOnce({ ok: true });
-      render(<InstructorApplicationForm />);
-
-      fireEvent.change(screen.getByLabelText(/full name/i), { target: { value: 'Jane Doe' } });
-      fireEvent.change(screen.getByLabelText(/email/i), { target: { value: 'jane@example.com' } });
-      fireEvent.change(screen.getByLabelText(/expertise/i), { target: { value: 'React, TypeScript' } });
-
-      fireEvent.click(screen.getByRole('button', { name: /submit application/i }));
-
-      await waitFor(() => {
-        expect(mockSubmitApplication).toHaveBeenCalledWith({
-          fullName: 'Jane Doe',
-          email: 'jane@example.com',
-          expertise: 'React, TypeScript',
-        });
-      });
-    });
-  });
-
-  describe('Loading state', () => {
-    it('disables the submit button while submitting', async () => {
-      let resolveSubmit: (value: unknown) => void = () => {};
-      mockSubmitApplication.mockReturnValueOnce(
-        new Promise((resolve) => {
-          resolveSubmit = resolve;
-        }),
-      );
-
-      render(<InstructorApplicationForm />);
-      fireEvent.change(screen.getByLabelText(/full name/i), { target: { value: 'Jane Doe' } });
-      fireEvent.change(screen.getByLabelText(/email/i), { target: { value: 'jane@example.com' } });
-      fireEvent.change(screen.getByLabelText(/expertise/i), { target: { value: 'React' } });
-
-      fireEvent.click(screen.getByRole('button', { name: /submit application/i }));
-
-      const submit = await screen.findByRole('button', { name: /submitting/i });
-      expect(submit).toBeDisabled();
-
-      resolveSubmit({ ok: true });
-      await waitFor(() => {
-        expect(screen.getByRole('button', { name: /submit application/i })).not.toBeDisabled();
-      });
-    });
-  });
-
-  describe('Success state', () => {
-    it('shows a success message after a successful submission', async () => {
-      mockSubmitApplication.mockResolvedValueOnce({ ok: true });
-      render(<InstructorApplicationForm />);
-
-      fireEvent.change(screen.getByLabelText(/full name/i), { target: { value: 'Jane Doe' } });
-      fireEvent.change(screen.getByLabelText(/email/i), { target: { value: 'jane@example.com' } });
-      fireEvent.change(screen.getByLabelText(/expertise/i), { target: { value: 'React' } });
-
-      fireEvent.click(screen.getByRole('button', { name: /submit application/i }));
-
-      expect(await screen.findByText(/application submitted/i)).toBeInTheDocument();
-    });
+    expect(await screen.findByText('Application received!', {}, { timeout: 2000 })).toBeInTheDocument();
+    expect(screen.getByText('We will get back to you soon.')).toBeInTheDocument();
   });
 });

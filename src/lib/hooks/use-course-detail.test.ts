@@ -1,97 +1,60 @@
 // @vitest-environment jsdom
-import { act, renderHook, waitFor } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { useCourseDetail } from './use-course-detail';
+import { createElement, type PropsWithChildren } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { renderHook, waitFor } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { useCourseDetail, useEnrollmentStatus } from './use-course-detail';
 
-const mockFetch = vi.fn();
+const api = vi.hoisted(() => ({ get: vi.fn(), isEnrolled: vi.fn() }));
+vi.mock('@/lib/api/services', () => ({ coursesApi: { get: api.get }, enrollmentsApi: { isEnrolled: api.isEnrolled } }));
 
-function jsonResponse(body: unknown, ok = true, status = 200) {
-  return {
-    ok,
-    status,
-    json: async () => body,
-  } as Response;
+function createWrapper() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const Wrapper = ({ children }: PropsWithChildren) =>
+    createElement(QueryClientProvider, { client }, children);
+  return Wrapper;
 }
 
-describe('useCourseDetail', () => {
-  beforeEach(() => {
-    vi.stubGlobal('fetch', mockFetch);
-    mockFetch.mockReset();
+describe('course detail and enrollment status queries', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it('does not load course detail without an ID', () => {
+    const wrapper = createWrapper();
+    const { result } = renderHook(() => useCourseDetail(), { wrapper });
+    expect(result.current.fetchStatus).toBe('idle');
+    expect(api.get).not.toHaveBeenCalled();
   });
 
-  afterEach(() => {
-    vi.unstubAllGlobals();
+  it('loads the requested course', async () => {
+    api.get.mockResolvedValueOnce({ id: 'course-1', title: 'React Basics' });
+    const wrapper = createWrapper();
+    const { result } = renderHook(() => useCourseDetail('course-1'), { wrapper });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(api.get).toHaveBeenCalledWith('course-1');
+    expect(result.current.data).toEqual({ id: 'course-1', title: 'React Basics' });
   });
 
-  it('starts in an idle state with no course loaded', () => {
-    const { result } = renderHook(() => useCourseDetail());
-
-    expect(result.current.course).toBeNull();
-    expect(result.current.isLoading).toBe(false);
-    expect(result.current.error).toBeNull();
-    expect(mockFetch).not.toHaveBeenCalled();
+  it('exposes an error when a course cannot be loaded', async () => {
+    api.get.mockRejectedValueOnce(new Error('Course not found'));
+    const wrapper = createWrapper();
+    const { result } = renderHook(() => useCourseDetail('missing'), { wrapper });
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(result.current.error).toMatchObject({ message: 'Course not found' });
   });
 
-  it('loads a course and transitions to a loaded state', async () => {
-    const course = { id: 'course-1', title: 'Intro to Soroban' };
-    mockFetch.mockResolvedValueOnce(jsonResponse(course));
-
-    const { result } = renderHook(() => useCourseDetail());
-
-    await act(async () => {
-      await result.current.fetchCourse('course-1');
-    });
-
-    await waitFor(() => expect(result.current.isLoading).toBe(false));
-    expect(result.current.course).toEqual(course);
-    expect(result.current.error).toBeNull();
-    expect(mockFetch).toHaveBeenCalledTimes(1);
+  it('checks whether the current user is enrolled in a course', async () => {
+    api.isEnrolled.mockResolvedValueOnce(true);
+    const wrapper = createWrapper();
+    const { result } = renderHook(() => useEnrollmentStatus('course-1'), { wrapper });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(api.isEnrolled).toHaveBeenCalledWith('course-1');
+    expect(result.current.data).toBe(true);
   });
 
-  it('sets an error state when the request fails', async () => {
-    mockFetch.mockResolvedValueOnce(jsonResponse({ message: 'Not found' }, false, 404));
-
-    const { result } = renderHook(() => useCourseDetail());
-
-    await act(async () => {
-      await result.current.fetchCourse('missing');
-    });
-
-    await waitFor(() => expect(result.current.isLoading).toBe(false));
-    expect(result.current.course).toBeNull();
-    expect(result.current.error).not.toBeNull();
-  });
-
-  it('does not fetch when given an empty course id', async () => {
-    const { result } = renderHook(() => useCourseDetail());
-
-    await act(async () => {
-      await result.current.fetchCourse('');
-    });
-
-    expect(mockFetch).not.toHaveBeenCalled();
-    expect(result.current.course).toBeNull();
-    expect(result.current.error).toBeNull();
-  });
-
-  it('resets back to the initial state', async () => {
-    const course = { id: 'course-1', title: 'Intro to Soroban' };
-    mockFetch.mockResolvedValueOnce(jsonResponse(course));
-
-    const { result } = renderHook(() => useCourseDetail());
-
-    await act(async () => {
-      await result.current.fetchCourse('course-1');
-    });
-
-    await waitFor(() => expect(result.current.course).toEqual(course));
-
-    act(() => {
-      result.current.reset();
-    });
-
-    expect(result.current.course).toBeNull();
-    expect(result.current.isLoading).toBe(false);
-    expect(result.current.error).toBeNull();
+  it('does not check enrollment when the course ID is absent', () => {
+    const wrapper = createWrapper();
+    const { result } = renderHook(() => useEnrollmentStatus(), { wrapper });
+    expect(result.current.fetchStatus).toBe('idle');
+    expect(api.isEnrolled).not.toHaveBeenCalled();
   });
 });

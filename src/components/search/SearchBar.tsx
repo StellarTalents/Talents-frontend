@@ -33,9 +33,9 @@ interface Suggestion {
 }
 
 const TYPE_META: Record<SuggestionType, { icon: React.ReactNode; badge: string }> = {
-  course: { icon: <BookOpen className="h-4 w-4 text-sorobanlard-primary" />, badge: 'Course' },
-  category: { icon: <FolderOpen className="h-4 w-4 text-sorobanlard-primary" />, badge: 'Category' },
-  instructor: { icon: <User className="h-4 w-4 text-sorobanlard-primary" />, badge: 'Instructor' },
+  course: { icon: <BookOpen className="h-4 w-4 text-stellartalents-primary" />, badge: 'Course' },
+  category: { icon: <FolderOpen className="h-4 w-4 text-stellartalents-primary" />, badge: 'Category' },
+  instructor: { icon: <User className="h-4 w-4 text-stellartalents-primary" />, badge: 'Instructor' },
 };
 
 interface SearchBarProps {
@@ -69,6 +69,12 @@ export function SearchBar({
     removeSavedSearch,
   } = useSearchStore();
   const [localQuery, setLocalQuery] = useState(query);
+
+  // Keep the input in sync when the search page initializes state from the URL
+  // or another result action updates the shared query store.
+  useEffect(() => {
+    setLocalQuery(query);
+  }, [query]);
 
   // Debounce: fire onSearch only after the user pauses typing for DEBOUNCE_MS ms.
   // This prevents a network request on every single keystroke.
@@ -276,7 +282,7 @@ export function SearchBar({
             className={cn(
               'w-full rounded-lg border bg-white py-2.5 pl-10 pr-10 text-sm transition-all',
               'text-ink-900 placeholder:text-ink-400',
-              'border-ink-200 focus:border-sorobanlard-primary focus:outline-none focus:ring-2 focus:ring-sorobanlard-primary/20',
+              'border-ink-200 focus:border-stellartalents-primary focus:outline-none focus:ring-2 focus:ring-stellartalents-primary/20',
             )}
             aria-autocomplete="list"
             aria-expanded={isOpen}
@@ -285,7 +291,7 @@ export function SearchBar({
           />
 
           {isLoading && (
-            <Loader2 className="absolute right-3 h-5 w-5 animate-spin text-sorobanlard-primary" />
+            <Loader2 className="absolute right-3 h-5 w-5 animate-spin text-stellartalents-primary" />
           )}
 
           {localQuery && !isLoading && (
@@ -349,7 +355,7 @@ export function SearchBar({
                       onClick={() => handleSavedSelect(saved)}
                       className="flex flex-1 items-center gap-2 rounded px-2 py-1.5 text-left text-sm text-ink-700 transition-colors hover:bg-ink-50"
                     >
-                      <Bookmark className="h-3.5 w-3.5 text-sorobanlard-primary" />
+                      <Bookmark className="h-3.5 w-3.5 text-stellartalents-primary" />
                       <span className="truncate">{saved.query}</span>
                     </button>
                     <button
@@ -435,7 +441,7 @@ export function SearchBar({
               <button
                 type="button"
                 onClick={handleSaveCurrentSearch}
-                className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm text-sorobanlard-primary transition-colors hover:bg-ink-50"
+                className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm text-stellartalents-primary transition-colors hover:bg-ink-50"
               >
                 <Bookmark className="h-3.5 w-3.5" />
                 Save this search

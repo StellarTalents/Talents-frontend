@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { CountdownTimer } from './CountdownTimer';
 
@@ -82,7 +82,7 @@ describe('CountdownTimer', () => {
       render(<CountdownTimer expiresAt={futureDate} />);
 
       // Fast forward past expiration
-      vi.advanceTimersByTime(600);
+      act(() => vi.advanceTimersByTime(1000));
 
       expect(screen.getByText('Offer ended')).toBeInTheDocument();
     });
@@ -92,7 +92,7 @@ describe('CountdownTimer', () => {
       render(<CountdownTimer expiresAt={futureDate} label="Sale ends in" />);
 
       // Fast forward past expiration
-      vi.advanceTimersByTime(600);
+      act(() => vi.advanceTimersByTime(1000));
 
       expect(screen.queryByText('Sale ends in')).not.toBeInTheDocument();
       expect(screen.getByText('Offer ended')).toBeInTheDocument();

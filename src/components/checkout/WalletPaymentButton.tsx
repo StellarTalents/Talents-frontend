@@ -164,7 +164,6 @@ export function WalletPaymentButton({
       paymentRequest.off('cancel', handleCancel);
       if (confirmationTimer.current) clearTimeout(confirmationTimer.current);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [paymentRequest]);
 
   if (!paymentRequest || !wallet) return null;

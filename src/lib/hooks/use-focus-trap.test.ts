@@ -1,132 +1,85 @@
 // @vitest-environment jsdom
 import { act, renderHook } from '@testing-library/react';
-import { useRef } from 'react';
-import { afterEach, describe, expect, it } from 'vitest';
-import { useFocusTrap } from './use-focus-trap';
+import { createRef } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { useMobileDrawerFocusTrap } from './use-focus-trap';
 
 function createContainer() {
   const container = document.createElement('div');
   const first = document.createElement('button');
-  first.textContent = 'first';
   const middle = document.createElement('button');
-  middle.textContent = 'middle';
   const last = document.createElement('button');
+  first.textContent = 'first';
+  middle.textContent = 'middle';
   last.textContent = 'last';
   container.append(first, middle, last);
   document.body.appendChild(container);
+  for (const element of [first, middle, last]) {
+    Object.defineProperty(element, 'offsetParent', { configurable: true, value: container });
+  }
   return { container, first, middle, last };
 }
 
-describe('useFocusTrap', () => {
-  afterEach(() => {
-    document.body.innerHTML = '';
-  });
+describe('useMobileDrawerFocusTrap', () => {
+  afterEach(() => { document.body.innerHTML = ''; });
 
-  it('does not move focus when inactive', () => {
-    const { container, first } = createContainer();
+  it('does not capture focus when inactive', () => {
+    const { container } = createContainer();
     const outside = document.createElement('button');
     document.body.appendChild(outside);
     outside.focus();
+    const containerRef = createRef<HTMLElement>();
+    containerRef.current = container;
 
-    renderHook(() => {
-      const ref = useRef<HTMLDivElement>(container);
-      useFocusTrap(ref, false);
-      return ref;
-    });
-
+    renderHook(() => useMobileDrawerFocusTrap({ isOpen: false, containerRef, triggerRef: createRef(), onClose: vi.fn() }));
     expect(document.activeElement).toBe(outside);
-    expect(document.activeElement).not.toBe(first);
   });
 
-  it('focuses the first focusable element when activated', () => {
+  it('focuses the first visible control when activated', () => {
     const { container, first } = createContainer();
+    const containerRef = createRef<HTMLElement>();
+    containerRef.current = container;
 
-    renderHook(() => {
-      const ref = useRef<HTMLDivElement>(container);
-      useFocusTrap(ref, true);
-      return ref;
-    });
-
+    renderHook(() => useMobileDrawerFocusTrap({ isOpen: true, containerRef, triggerRef: createRef(), onClose: vi.fn() }));
     expect(document.activeElement).toBe(first);
   });
 
-  it('wraps focus from the last element to the first on Tab', () => {
+  it('wraps forward and backward tab navigation', () => {
     const { container, first, last } = createContainer();
-
-    renderHook(() => {
-      const ref = useRef<HTMLDivElement>(container);
-      useFocusTrap(ref, true);
-      return ref;
-    });
+    const containerRef = createRef<HTMLElement>();
+    containerRef.current = container;
+    renderHook(() => useMobileDrawerFocusTrap({ isOpen: true, containerRef, triggerRef: createRef(), onClose: vi.fn() }));
 
     last.focus();
-    act(() => {
-      const event = new KeyboardEvent('keydown', {
-        key: 'Tab',
-        bubbles: true,
-        cancelable: true,
-      });
-      document.dispatchEvent(event);
-    });
-
+    act(() => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true })); });
     expect(document.activeElement).toBe(first);
+    first.focus();
+    act(() => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true, cancelable: true })); });
+    expect(document.activeElement).toBe(last);
   });
 
-  it('wraps focus from the first element to the last on Shift+Tab', () => {
-    const { container, first, last } = createContainer();
+  it('closes on Escape and returns focus to the trigger when deactivated', () => {
+    const { container } = createContainer();
+    const trigger = document.createElement('button');
+    document.body.appendChild(trigger);
+    const containerRef = createRef<HTMLElement>();
+    const triggerRef = createRef<HTMLElement>();
+    containerRef.current = container;
+    triggerRef.current = trigger;
+    const onClose = vi.fn();
+    const { rerender } = renderHook(({ isOpen }) => useMobileDrawerFocusTrap({ isOpen, containerRef, triggerRef, onClose }), { initialProps: { isOpen: true } });
 
-    renderHook(() => {
-      const ref = useRef<HTMLDivElement>(container);
-      useFocusTrap(ref, true);
-      return ref;
-    });
-
-    first.focus();
-    act(() => {
-      const event = new KeyboardEvent('keydown', {
-        key: 'Tab',
-        shiftKey: true,
-        bubbles: true,
-        cancelable: true,
-      });
-      document.dispatchEvent(event);
-    });
-
-    expect(document.activeElement).toBe(last);
+    act(() => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); });
+    expect(onClose).toHaveBeenCalledOnce();
+    rerender({ isOpen: false });
+    expect(document.activeElement).toBe(trigger);
   });
 
   it('handles an empty container without throwing', () => {
     const container = document.createElement('div');
     document.body.appendChild(container);
-
-    expect(() => {
-      renderHook(() => {
-        const ref = useRef<HTMLDivElement>(container);
-        useFocusTrap(ref, true);
-        return ref;
-      });
-    }).not.toThrow();
-  });
-
-  it('restores focus to the previously focused element on deactivate', () => {
-    const { container } = createContainer();
-    const outside = document.createElement('button');
-    document.body.appendChild(outside);
-    outside.focus();
-
-    const { rerender } = renderHook(
-      ({ active }: { active: boolean }) => {
-        const ref = useRef<HTMLDivElement>(container);
-        useFocusTrap(ref, active);
-        return ref;
-      },
-      { initialProps: { active: true } },
-    );
-
-    expect(document.activeElement).not.toBe(outside);
-
-    rerender({ active: false });
-
-    expect(document.activeElement).toBe(outside);
+    const containerRef = createRef<HTMLElement>();
+    containerRef.current = container;
+    expect(() => renderHook(() => useMobileDrawerFocusTrap({ isOpen: true, containerRef, triggerRef: createRef(), onClose: vi.fn() }))).not.toThrow();
   });
 });

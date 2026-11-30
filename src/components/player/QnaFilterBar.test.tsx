@@ -1,94 +1,45 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import QnaFilterBar from './QnaFilterBar';
+import { QnaFilterBar } from './QnaFilterBar';
 
 describe('QnaFilterBar', () => {
-  it('renders the filter bar with representative props', () => {
-    render(
-      <QnaFilterBar
-        searchQuery=""
-        onSearchChange={vi.fn()}
-        activeFilter="all"
-        onFilterChange={vi.fn()}
-      />
-    );
+  const props = {
+    search: '',
+    onSearchChange: vi.fn(),
+    sortBy: 'most_recent' as const,
+    onSortChange: vi.fn(),
+    filterBy: 'all' as const,
+    onFilterChange: vi.fn(),
+    resultCount: 5,
+  };
 
-    expect(screen.getByRole('textbox')).toBeInTheDocument();
+  it('renders search, filter and sort controls with the result count', () => {
+    render(<QnaFilterBar {...props} />);
+    expect(screen.getByRole('textbox', { name: 'Search Q&A' })).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Filter questions' })).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Sort questions' })).toBeInTheDocument();
+    expect(screen.getByText('questions')).toBeInTheDocument();
+    expect(screen.getByText('5')).toBeInTheDocument();
   });
 
-  it('renders the empty state when there are no questions', () => {
-    render(
-      <QnaFilterBar
-        searchQuery=""
-        onSearchChange={vi.fn()}
-        activeFilter="all"
-        onFilterChange={vi.fn()}
-        questionCount={0}
-      />
-    );
-
-    expect(screen.getByText(/no questions/i)).toBeInTheDocument();
-  });
-
-  it('renders the populated state with a question count', () => {
-    render(
-      <QnaFilterBar
-        searchQuery=""
-        onSearchChange={vi.fn()}
-        activeFilter="all"
-        onFilterChange={vi.fn()}
-        questionCount={5}
-      />
-    );
-
-    expect(screen.getByText(/5/)).toBeInTheDocument();
-  });
-
-  it('renders the loading state', () => {
-    render(
-      <QnaFilterBar
-        searchQuery=""
-        onSearchChange={vi.fn()}
-        activeFilter="all"
-        onFilterChange={vi.fn()}
-        isLoading
-      />
-    );
-
-    expect(screen.getByRole('status')).toBeInTheDocument();
-  });
-
-  it('calls onSearchChange when the user types in the search input', () => {
+  it('passes search changes to its parent', () => {
     const onSearchChange = vi.fn();
-    render(
-      <QnaFilterBar
-        searchQuery=""
-        onSearchChange={onSearchChange}
-        activeFilter="all"
-        onFilterChange={vi.fn()}
-      />
-    );
-
-    fireEvent.change(screen.getByRole('textbox'), {
-      target: { value: 'hooks' },
-    });
-
+    render(<QnaFilterBar {...props} onSearchChange={onSearchChange} />);
+    fireEvent.change(screen.getByRole('textbox', { name: 'Search Q&A' }), { target: { value: 'hooks' } });
     expect(onSearchChange).toHaveBeenCalledWith('hooks');
   });
 
-  it('calls onFilterChange when a filter button is clicked', () => {
+  it('passes the selected filter to its parent', () => {
     const onFilterChange = vi.fn();
-    render(
-      <QnaFilterBar
-        searchQuery=""
-        onSearchChange={vi.fn()}
-        activeFilter="all"
-        onFilterChange={onFilterChange}
-      />
-    );
-
-    fireEvent.click(screen.getByRole('button', { name: /unanswered/i }));
-
+    render(<QnaFilterBar {...props} onFilterChange={onFilterChange} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Unanswered' }));
     expect(onFilterChange).toHaveBeenCalledWith('unanswered');
+  });
+
+  it('passes the selected sort order to its parent', () => {
+    const onSortChange = vi.fn();
+    render(<QnaFilterBar {...props} onSortChange={onSortChange} />);
+    fireEvent.click(screen.getByRole('button', { name: /most upvoted/i }));
+    expect(onSortChange).toHaveBeenCalledWith('most_upvoted');
   });
 });

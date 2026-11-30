@@ -170,17 +170,6 @@ test.describe('Course Detail Visual Regression @visual', () => {
   };
 
   test.beforeEach(async ({ page }) => {
-    await page.route('**/api/v1/courses/*', async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify({
-          success: true,
-          data: mockCourseDetail,
-        }),
-      });
-    });
-
     await page.route('**/api/v1/courses/categories*', async (route) => {
       await route.fulfill({
         status: 200,
@@ -209,14 +198,7 @@ test.describe('Course Detail Visual Regression @visual', () => {
       await page.setViewportSize(viewportSize);
 
       await page.goto('/courses/react-fundamentals');
-      await page.waitForLoadState('networkidle');
-
-      await page.waitForSelector('h1', { state: 'visible', timeout: 10000 }).catch(() => {});
-      await page
-        .waitForSelector('[class*="breadcrumb"]', { state: 'visible', timeout: 10000 })
-        .catch(() => {});
-
-      await page.waitForTimeout(1500);
+      await expect(page.getByRole('heading', { name: mockCourseDetail.title, level: 1 })).toBeVisible();
 
       const suffix = `${viewportName}-${viewportSize.width}x${viewportSize.height}`;
       await expect(page).toHaveScreenshot(`course-detail-${suffix}.png`, {

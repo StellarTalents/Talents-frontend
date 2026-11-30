@@ -20,7 +20,7 @@ interface CartStore {
   getItemCount: () => number;
 }
 
-const STORAGE_KEY = 'sorobanlard_cart';
+const STORAGE_KEY = 'stellartalents_cart';
 
 export const useCartStore = create<CartStore>()(
   persist(

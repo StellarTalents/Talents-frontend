@@ -1,71 +1,48 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 import StudentDashboard from './StudentDashboard';
 
-const mockNavigate = vi.fn();
-
-vi.mock('react-router-dom', () => ({
-  useNavigate: () => mockNavigate,
-}));
-
-vi.mock('../../context/AuthContext', () => ({
-  useAuth: () => ({
-    user: { id: 'u1', name: 'Test Student', email: 'student@example.com' },
-    logout: vi.fn(),
-  }),
+vi.mock('next/link', () => ({
+  default: ({ href, children, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement>) => <a href={href} {...props}>{children}</a>,
 }));
 
 describe('StudentDashboard', () => {
-  beforeEach(() => {
-    mockNavigate.mockClear();
+  it('renders the welcome heading for the learner', () => {
+    render(<StudentDashboard name="Test Student" />);
+    expect(screen.getByRole('heading', { name: 'Welcome back, Test Student' })).toBeInTheDocument();
+    expect(screen.getByText(/what's happening with your learning/i)).toBeInTheDocument();
   });
 
-  it('renders the dashboard heading and welcome message', () => {
+  it('renders the default in-progress courses and progress values', () => {
     render(<StudentDashboard />);
-    expect(screen.getByRole('heading', { name: /dashboard/i })).toBeInTheDocument();
-    expect(screen.getByText(/welcome/i)).toBeInTheDocument();
+    expect(screen.getByText('React Basics')).toBeInTheDocument();
+    expect(screen.getByText('Advanced CSS')).toBeInTheDocument();
+    expect(screen.getByText('32%')).toBeInTheDocument();
+    expect(screen.getByText('67%')).toBeInTheDocument();
   });
 
-  it('renders the student name from auth context', () => {
+  it('renders provided courses as links to their learn pages', () => {
+    render(<StudentDashboard inProgress={[{ id: 'c1', title: 'Intro to Testing', progress: 40, href: '/learn/c1' }]} />);
+    expect(screen.getByRole('link', { name: /intro to testing/i })).toHaveAttribute('href', '/learn/c1');
+    expect(screen.getByText('40%')).toBeInTheDocument();
+  });
+
+  it('shows the empty-state browse link when there are no in-progress courses', () => {
+    render(<StudentDashboard inProgress={[]} />);
+    expect(screen.getByText(/no in-progress courses yet/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Browse courses' })).toHaveAttribute('href', '/');
+  });
+
+  it('renders supplied quick stats and certificate summary', () => {
+    render(<StudentDashboard stats={[{ label: 'Courses', value: 7 }, { label: 'Certificates', value: 2 }]} />);
+    expect(screen.getByText('7')).toBeInTheDocument();
+    expect(screen.getByText(/you have 2 certificates/i)).toBeInTheDocument();
+  });
+
+  it('provides the course, browse, and certificates navigation links', () => {
     render(<StudentDashboard />);
-    expect(screen.getByText(/Test Student/)).toBeInTheDocument();
-  });
-
-  it('renders the empty state when there are no enrolled courses', () => {
-    render(<StudentDashboard courses={[]} />);
-    expect(screen.getByText(/no courses/i)).toBeInTheDocument();
-  });
-
-  it('renders a course card for each provided course', () => {
-    const courses = [
-      { id: 'c1', title: 'Intro to Testing', progress: 40 },
-      { id: 'c2', title: 'Advanced React', progress: 75 },
-    ];
-    render(<StudentDashboard courses={courses} />);
-    expect(screen.getByText('Intro to Testing')).toBeInTheDocument();
-    expect(screen.getByText('Advanced React')).toBeInTheDocument();
-  });
-
-  it('shows a loading state when isLoading is true', () => {
-    render(<StudentDashboard isLoading />);
-    expect(screen.getByText(/loading/i)).toBeInTheDocument();
-  });
-
-  it('shows an error state when an error is provided', () => {
-    render(<StudentDashboard error="Failed to load courses" />);
-    expect(screen.getByText(/failed to load courses/i)).toBeInTheDocument();
-  });
-
-  it('navigates to a course when a course card is clicked', () => {
-    const courses = [{ id: 'c1', title: 'Intro to Testing', progress: 40 }];
-    render(<StudentDashboard courses={courses} />);
-    fireEvent.click(screen.getByText('Intro to Testing'));
-    expect(mockNavigate).toHaveBeenCalledWith('/courses/c1');
-  });
-
-  it('navigates to browse courses when the browse button is clicked', () => {
-    render(<StudentDashboard courses={[]} />);
-    fireEvent.click(screen.getByRole('button', { name: /browse courses/i }));
-    expect(mockNavigate).toHaveBeenCalledWith('/courses');
+    expect(screen.getByRole('link', { name: 'My Courses' })).toHaveAttribute('href', '/dashboard/courses');
+    expect(screen.getByRole('link', { name: 'Browse' })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link', { name: 'View certificates' })).toHaveAttribute('href', '/dashboard/certificates');
   });
 });

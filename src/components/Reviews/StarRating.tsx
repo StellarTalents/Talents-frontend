@@ -90,11 +90,15 @@ export default function StarRatingSelector() {
       case "ArrowUp":
         e.preventDefault();
         focusStar(i + 1);
+        setSel(Math.min(5, i + 1));
+        setHov(0);
         break;
       case "ArrowLeft":
       case "ArrowDown":
         e.preventDefault();
         focusStar(i - 1);
+        setSel(Math.max(1, i - 1));
+        setHov(0);
         break;
       case "Home":
         e.preventDefault();
@@ -294,6 +298,10 @@ export default function StarRatingSelector() {
 
           {/* Body */}
           <div style={{ padding: "1rem 1.5rem 1.25rem" }}>
+            <div aria-label="Average rating" className="mb-5 flex items-baseline gap-2">
+              <span className="text-3xl font-semibold text-ink-900">{avgNum}</span>
+              <span className="text-sm text-ink-500">{avgSub}</span>
+            </div>
             <p
               style={{
                 fontSize: 11,

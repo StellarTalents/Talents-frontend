@@ -1,68 +1,28 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
-import Footer1 from './Footer1';
+import { describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import Footer from './Footer1';
 
 describe('Footer1', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
-  it('renders the footer landmark', () => {
-    render(<Footer1 />);
+  it('renders the brand, footer landmark, and primary navigation', () => {
+    render(<Footer />);
     expect(screen.getByRole('contentinfo')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /stellartalents/i })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link', { name: 'Explore All Courses' })).toHaveAttribute('href', '/courses');
+    expect(screen.getByRole('link', { name: 'Privacy Policy' })).toHaveAttribute('href', '/legal/privacy');
   });
 
-  it('renders representative props content', () => {
-    render(
-      <Footer1
-        companyName="Acme Corp"
-        tagline="Building better products"
-        copyright="© 2024 Acme Corp"
-      />
-    );
-    expect(screen.getByText('Acme Corp')).toBeInTheDocument();
-    expect(screen.getByText('Building better products')).toBeInTheDocument();
-    expect(screen.getByText('© 2024 Acme Corp')).toBeInTheDocument();
+  it('validates the newsletter email before submitting', async () => {
+    render(<Footer />);
+    fireEvent.submit(screen.getByPlaceholderText('you@example.com').closest('form')!);
+    expect(await screen.findByRole('alert')).toHaveTextContent(/email address is required/i);
   });
 
-  it('renders empty state when no links are provided', () => {
-    render(<Footer1 links={[]} />);
-    expect(screen.getByRole('contentinfo')).toBeInTheDocument();
-    expect(screen.queryAllByRole('link')).toHaveLength(0);
-  });
-
-  it('renders populated link list', () => {
-    const links = [
-      { label: 'Home', href: '/' },
-      { label: 'About', href: '/about' },
-      { label: 'Contact', href: '/contact' },
-    ];
-    render(<Footer1 links={links} />);
-    links.forEach((link) => {
-      const anchor = screen.getByRole('link', { name: link.label });
-      expect(anchor).toBeInTheDocument();
-      expect(anchor).toHaveAttribute('href', link.href);
-    });
-  });
-
-  it('invokes onLinkClick when a link is clicked', () => {
-    const onLinkClick = vi.fn();
-    render(
-      <Footer1
-        links={[{ label: 'Home', href: '/' }]}
-        onLinkClick={onLinkClick}
-      />
-    );
-    fireEvent.click(screen.getByRole('link', { name: 'Home' }));
-    expect(onLinkClick).toHaveBeenCalledTimes(1);
-  });
-
-  it('submits the newsletter form with the entered email', () => {
-    const onSubscribe = vi.fn();
-    render(<Footer1 onSubscribe={onSubscribe} />);
-    const input = screen.getByRole('textbox', { name: /email/i });
-    fireEvent.change(input, { target: { value: 'user@example.com' } });
-    fireEvent.submit(input.closest('form') as HTMLFormElement);
-    expect(onSubscribe).toHaveBeenCalledWith('user@example.com');
+  it('confirms a newsletter signup after a successful response', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.99);
+    render(<Footer />);
+    fireEvent.change(screen.getByLabelText('Email address'), { target: { value: 'user@example.com' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Subscribe' }));
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent("You're in! Thanks for subscribing."));
+    vi.restoreAllMocks();
   });
 });

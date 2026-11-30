@@ -108,7 +108,8 @@ function WalletConnectSection() {
 
       setAuth(address, accessToken, user);
       const callbackUrl = searchParams.get('callbackUrl');
-      router.push(callbackUrl ?? '/dashboard');
+      const roleLanding = user.role === 'INSTRUCTOR' ? '/dashboard/instructor' : '/dashboard';
+      router.push(callbackUrl ?? roleLanding);
     } catch (err: any) {
       if (!mountedRef.current) return;
       const raw: string = err?.message ?? '';
@@ -246,7 +247,8 @@ function LoginForm() {
       setAuth(address, accessToken, user, values.rememberMe);
 
       const callbackUrl = searchParams.get('callbackUrl');
-      router.push(callbackUrl ?? '/dashboard');
+      const roleLanding = user.role === 'INSTRUCTOR' ? '/dashboard/instructor' : '/dashboard';
+      router.push(callbackUrl ?? roleLanding);
     } catch (error) {
       if (error instanceof AxiosError) {
         const message =

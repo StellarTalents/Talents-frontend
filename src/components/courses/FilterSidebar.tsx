@@ -242,8 +242,10 @@ export function FilterSidebar({
       {open && (
         <div className="lg:hidden fixed inset-0 z-50 flex">
           {/* Backdrop */}
-          <div
-            className="absolute inset-0 bg-black/40"
+          <button
+            type="button"
+            aria-label="Close course filters"
+            className="absolute inset-0 border-0 bg-black/40 p-0"
             onClick={onClose}
           />
           {/* Drawer */}

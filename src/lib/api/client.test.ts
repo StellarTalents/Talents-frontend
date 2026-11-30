@@ -41,7 +41,7 @@ describe('apiClient', () => {
   });
 
   it('attaches a stored bearer token to outgoing requests', async () => {
-    localStorage.setItem('sorobanlard_token', 'test-token');
+    localStorage.setItem('stellartalents_token', 'test-token');
     const adapter = vi.fn(async (config: InternalAxiosRequestConfig) => response(config));
 
     await apiClient.get('/courses', { adapter });

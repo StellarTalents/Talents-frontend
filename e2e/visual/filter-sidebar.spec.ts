@@ -24,7 +24,7 @@ test.describe('FilterSidebar Visual Regression @visual', () => {
       category: mockCategories[i % mockCategories.length].name,
       level: ['Beginner', 'Intermediate', 'Advanced'][i % 3],
       price: 29.99 + i * 10,
-      rating: 4 + Math.random(),
+      rating: 4 + (i % 10) / 10,
       reviewCount: 50 + i * 10,
       description: 'Course description',
       instructor: { name: 'Instructor', stellarAddress: 'ADDR' },
@@ -60,7 +60,6 @@ test.describe('FilterSidebar Visual Regression @visual', () => {
       await page.setViewportSize(viewportSize);
 
       await page.goto('/courses');
-      await page.waitForLoadState('networkidle');
 
       // On mobile, open the filter drawer if viewport is small
       if (viewportSize.width < 1024) {

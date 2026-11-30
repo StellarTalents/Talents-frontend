@@ -62,7 +62,7 @@ export function OrderReview({ onNext }: OrderReviewProps) {
   if (!hydrated) {
     return (
       <div className="flex items-center justify-center py-20">
-        <span className="h-2.5 w-2.5 rounded-full bg-sorobanlard-primary animate-pulse" />
+        <span className="h-2.5 w-2.5 rounded-full bg-stellartalents-primary animate-pulse" />
         <span className="ml-3 text-sm text-ink-500">Loading your cart…</span>
       </div>
     );
@@ -142,7 +142,7 @@ export function OrderReview({ onNext }: OrderReviewProps) {
 
               {/* Price & remove */}
               <div className="flex flex-col items-end gap-2 shrink-0">
-                <span className="text-base font-bold text-sorobanlard-primary">
+                <span className="text-base font-bold text-stellartalents-primary">
                   {formatUsdc(item.course.price)}
                 </span>
                 <button
@@ -190,7 +190,7 @@ export function OrderReview({ onNext }: OrderReviewProps) {
                   setPromoError(null);
                 }}
                 placeholder="Enter promo code"
-                className="flex-1 rounded-lg border border-ink-200 bg-white px-3 py-2 text-sm text-ink-900 placeholder:text-ink-500 focus:border-sorobanlard-primary focus:outline-none focus:ring-2 focus:ring-sorobanlard-primary/30"
+                className="flex-1 rounded-lg border border-ink-200 bg-white px-3 py-2 text-sm text-ink-900 placeholder:text-ink-500 focus:border-stellartalents-primary focus:outline-none focus:ring-2 focus:ring-stellartalents-primary/30"
                 onKeyDown={(e) => e.key === 'Enter' && handleApplyPromo()}
               />
               <Button
@@ -254,7 +254,7 @@ export function OrderReview({ onNext }: OrderReviewProps) {
           <div className="mt-4 border-t border-ink-200 pt-4">
             <div className="flex items-center justify-between">
               <span className="text-base font-semibold text-ink-900">Total</span>
-              <span className="text-xl font-bold text-sorobanlard-primary">{formatUsdc(total)}</span>
+              <span className="text-xl font-bold text-stellartalents-primary">{formatUsdc(total)}</span>
             </div>
             <p className="mt-1 text-[11px] text-ink-400">
               All prices in USDC
