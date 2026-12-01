@@ -888,9 +888,32 @@ test.describe("Learn page – course progress and completion", () => {
 
       await expect(page.getByText("67%")).toBeVisible();
 
-      await page.getByRole("button", { name: /mark complete/i }).click();
+      const completionResponse = page.waitForResponse((response) => {
+        const request = response.request();
+        return (
+          request.method() === "POST" &&
+          new URL(response.url()).pathname ===
+            `/api/v1/lessons/${LESSON_3_ID}/complete`
+        );
+      });
+      const enrollmentRefresh = page.waitForResponse((response) => {
+        const request = response.request();
+        return (
+          request.method() === "GET" &&
+          new URL(response.url()).pathname ===
+            `/api/v1/enrollments/${COURSE_ID}`
+        );
+      });
 
-      await expect(page.getByText("100%")).toBeVisible({ timeout: 5_000 });
+      await page.getByRole("button", { name: /mark complete/i }).click();
+      const [completion, enrollment] = await Promise.all([
+        completionResponse,
+        enrollmentRefresh,
+      ]);
+      expect(completion.ok()).toBe(true);
+      expect(enrollment.ok()).toBe(true);
+
+      await expect(page.getByText("100%")).toBeVisible({ timeout: 10_000 });
     });
 
     test("completion modal can be closed via the close button", async ({
